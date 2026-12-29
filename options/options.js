@@ -1,205 +1,112 @@
-document.addEventListener('DOMContentLoaded', async function() {
-  await i18n.init();
-  i18n.localizePage();
+// Options page: every change is saved immediately
+(async () => {
+  'use strict';
 
-  document.getElementById('versionValue').textContent = chrome.runtime.getManifest().version;
+  const { STATE_KEYS, PREFERENCES, normalizeState, buildBackup, parseBackup, migrateStorage } = VAMSettings;
+  const t = (key, values) => i18n.getMessage(key, values);
+  const { version } = chrome.runtime.getManifest();
 
-  /* ---------------- Toast ---------------- */
+  const SELECTS = ['uiTheme', 'reverbQuality'];
+  const SWITCHES = ['showTooltips', 'showHud'];
 
-  let toastTimeout;
-  function showToast(message, isError) {
-    const toast = document.getElementById('toast');
-    toast.textContent = message;
-    toast.classList.toggle('error', !!isError);
-    toast.classList.add('show');
-    clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => toast.classList.remove('show'), 2200);
+  async function save(update) {
+    if (await guarded(() => chrome.storage.sync.set(update))) toast.show(t('settingsSaved'));
   }
 
-  /* ---------------- Theme ---------------- */
+  /* ---------------- Rendering ---------------- */
 
-  function applyTheme(theme) {
-    let resolved = theme || 'dark';
-    if (resolved === 'system') {
-      resolved = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    }
-    document.body.classList.remove('dark', 'light');
-    document.body.classList.add(resolved);
-  }
-
-  /* ---------------- Load & autosave ---------------- */
-
-  function loadSettings() {
-    chrome.storage.sync.get(['reverbQuality', 'uiTheme', 'showTooltips', 'language'], (data) => {
-      document.getElementById('reverbQuality').value = data.reverbQuality || 'medium';
-      document.getElementById('uiTheme').value = data.uiTheme || 'dark';
-      document.getElementById('showTooltips').checked = data.showTooltips !== false;
-      document.getElementById('languageSelect').value = data.language || 'auto';
-      applyTheme(data.uiTheme);
-    });
-  }
-
-  function save(partial) {
-    chrome.storage.sync.set(partial, () => {
-      showToast(i18n.getMessage('settingsSaved'));
-    });
-  }
-
-  document.getElementById('languageSelect').addEventListener('change', async function() {
-    await i18n.setLanguage(this.value);
+  async function render() {
+    const state = normalizeState(await chrome.storage.sync.get(STATE_KEYS));
+    theme.apply(state.uiTheme);
+    await i18n.init();
     i18n.localizePage();
-    renderShortcuts();
-    showToast(i18n.getMessage('settingsSaved'));
-  });
+    document.title = `${t('advancedSettings')} - ${t('extensionName')}`;
+    $('version').textContent = version;
 
-  document.getElementById('uiTheme').addEventListener('change', function() {
-    applyTheme(this.value);
-    save({ uiTheme: this.value });
-  });
+    $('language').replaceChildren(...[['auto', t('languageAuto')], ...Object.entries(i18n.LANGUAGES)]
+      .map(([value, label]) => new Option(label, value)));
+    $('language').value = state.language;
+    for (const id of SELECTS) $(id).value = state[id];
+    for (const id of SWITCHES) $(id).checked = state[id];
+    await renderShortcuts();
+  }
 
-  document.getElementById('showTooltips').addEventListener('change', function() {
-    save({ showTooltips: this.checked });
-  });
+  /* ---------------- Preferences ---------------- */
 
-  document.getElementById('reverbQuality').addEventListener('change', function() {
-    save({ reverbQuality: this.value });
+  $('language').addEventListener('change', () => save({ language: $('language').value }));
+  for (const id of SELECTS) $(id).addEventListener('change', () => save({ [id]: $(id).value }));
+  for (const id of SWITCHES) $(id).addEventListener('change', () => save({ [id]: $(id).checked }));
+
+  // Covers changes made here, in the popup and on other devices
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'sync' && Object.keys(PREFERENCES).some((key) => key in changes)) render();
   });
 
   /* ---------------- Keyboard shortcuts ---------------- */
 
-  function renderShortcuts() {
-    const list = document.getElementById('shortcutList');
-    list.textContent = '';
+  // Descriptions from the browser follow its own language, not the one chosen here
+  const SHORTCUT_NAMES = {
+    'toggle-extension': 'cmdToggle', 'reset-settings': 'cmdReset', 'volume-up': 'cmdVolumeUp', 'volume-down': 'cmdVolumeDown',
+    'speed-up': 'cmdSpeedUp', 'speed-down': 'cmdSpeedDown', 'next-preset': 'cmdNextPreset', 'picture-in-picture': 'cmdPip'
+  };
 
-    chrome.commands.getAll((commands) => {
-      commands.forEach((command) => {
-        if (!command.description) return;
-
-        const row = document.createElement('div');
-        row.className = 'shortcut-row';
-
-        const name = document.createElement('span');
-        name.textContent = command.description;
-
-        const key = document.createElement('span');
-        if (command.shortcut) {
-          key.className = 'shortcut-key';
-          key.textContent = command.shortcut;
-        } else {
-          key.className = 'shortcut-key unset';
-          key.textContent = i18n.getMessage('shortcutNotSet');
-        }
-
-        row.appendChild(name);
-        row.appendChild(key);
-        list.appendChild(row);
-      });
-    });
+  async function renderShortcuts() {
+    const commands = new Map((await chrome.commands.getAll()).map(({ name, shortcut }) => [name, shortcut]));
+    $('shortcuts').replaceChildren(...Object.entries(SHORTCUT_NAMES).map(([name, key]) => {
+      const row = document.createElement('div');
+      const label = document.createElement('span');
+      const shortcut = commands.get(name);
+      const keys = document.createElement(shortcut ? 'kbd' : 'span');
+      row.className = 'shortcut';
+      label.textContent = t(key);
+      keys.textContent = shortcut || t('shortcutNotSet');
+      if (!shortcut) keys.className = 'unset';
+      row.append(label, keys);
+      return row;
+    }));
   }
 
-  document.getElementById('openShortcuts').addEventListener('click', () => {
-    chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
-  });
+  $('openShortcuts').addEventListener('click', () => chrome.tabs.create({ url: 'chrome://extensions/shortcuts' }));
+  window.addEventListener('focus', renderShortcuts); // back from the browser's shortcut page
 
   /* ---------------- Backup ---------------- */
 
-  function exportAllSettings() {
-    chrome.storage.sync.get(null, (data) => {
-      const settingsStr = JSON.stringify(data, null, 2);
-      const blob = new Blob([settingsStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
+  $('exportSettings').addEventListener('click', async () => {
+    const backup = buildBackup(await chrome.storage.sync.get(null), version);
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
+    link.download = 'video_audio_manager_settings.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  });
 
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'video_audio_manager_settings.json';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    });
-  }
-
-  function importAllSettings(e) {
-    const file = e.target.files[0];
+  $('importSettings').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', async () => {
+    const [file] = $('importFile').files;
+    $('importFile').value = '';
     if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      try {
-        const settings = JSON.parse(event.target.result);
-        chrome.storage.sync.set(settings, () => {
-          showToast(i18n.getMessage('settingsImported'));
-          loadSettings();
-        });
-      } catch (err) {
-        showToast(i18n.getMessage('errorParsingFile', [err.message]), true);
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = '';
-  }
-
-  /* ---------------- Reset (two-step confirm) ---------------- */
-
-  function confirmClick(button, onConfirm) {
-    if (button.dataset.confirming === 'true') {
-      delete button.dataset.confirming;
-      button.classList.remove('confirming');
-      button.textContent = button.dataset.originalText;
-      onConfirm();
-      return;
+    let items;
+    try {
+      items = parseBackup(await file.text());
+    } catch {
+      return toast.show(t('invalidFileFormat'), { error: true });
     }
-    button.dataset.confirming = 'true';
-    button.dataset.originalText = button.textContent;
-    button.classList.add('confirming');
-    button.textContent = i18n.getMessage('confirmQuestion');
-    setTimeout(() => {
-      if (button.dataset.confirming === 'true') {
-        delete button.dataset.confirming;
-        button.classList.remove('confirming');
-        button.textContent = button.dataset.originalText;
-      }
-    }, 3000);
-  }
+    if (await guarded(() => chrome.storage.sync.set(items))) toast.show(t('settingsImported'));
+  });
 
-  function resetToDefaults() {
-    chrome.storage.sync.set({
-      videoSettings: {
-        brightness: 100, contrast: 100, saturation: 100,
-        sharpness: 0, hue: 0, grayscale: 0,
-        invert: 0, sepia: 0, blur: 0,
-        opacity: 100, vignette: 0, temperature: 0,
-        speed: 100
-      },
-      audioSettings: {
-        volume: 100, bass: 0, pan: 0,
-        reverb: false, reverbLevel: 30,
-        delay: false, delayLevel: 30,
-        stereoReverse: false,
-        equalizer: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-      },
-      enabled: true,
-      lastPreset: 'default',
-      reverbQuality: 'medium',
-      uiTheme: 'dark',
-      showTooltips: true
-    }, () => {
-      showToast(i18n.getMessage('settingsResetDone'));
-      loadSettings();
+  /* ---------------- Reset ---------------- */
+
+  $('resetToDefaults').addEventListener('click', async () => {
+    const before = await chrome.storage.sync.get(STATE_KEYS);
+    const { language, ...defaults } = normalizeState(null); // the interface should not switch language by surprise
+    if (!await guarded(() => chrome.storage.sync.set({ ...defaults, lastPreset: 'default' }))) return;
+    toast.show(t('settingsResetDone'), {
+      action: { label: t('undo'), run: () => guarded(() => chrome.storage.sync.set(before)) }
     });
-  }
-
-  /* ---------------- Wiring ---------------- */
-
-  document.getElementById('exportAllSettings').addEventListener('click', exportAllSettings);
-  document.getElementById('importAllSettings').addEventListener('click', () => {
-    document.getElementById('importAllSettingsFile').click();
-  });
-  document.getElementById('importAllSettingsFile').addEventListener('change', importAllSettings);
-  document.getElementById('resetToDefaults').addEventListener('click', function() {
-    confirmClick(this, resetToDefaults);
   });
 
-  loadSettings();
-  renderShortcuts();
-});
+  await migrateStorage().catch(() => {});
+  await render();
+  document.documentElement.classList.remove('loading');
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+})();

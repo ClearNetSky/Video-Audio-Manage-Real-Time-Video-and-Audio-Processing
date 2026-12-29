@@ -1,5 +1,85 @@
 # 🚀 Changelog
 
+## v3.0.0 — December 2026
+
+The biggest update so far: a new audio engine, a new design and most of the wishes from the old "Future Plans" list.
+
+### 🔄 Updating from v2.x
+
+- Your settings and presets move over by themselves.
+- **The reset shortcut is now Alt+Shift+0.** Current Chrome versions do not give Alt+Shift+R to extensions, so it silently did nothing.
+- **Volume above 100% sounds a little quieter at the same number**, because it now rises evenly (see Bug Fixes). There is more room above it: up to 600%.
+- Chrome 116 or newer is required. Older browsers stay on v2.2.
+
+### ✨ New Features
+
+#### 🔊 Sound
+- **Equalizer with a live spectrum** — drag the points of the curve, the bars behind it show the sound of the page. 8 ready-made curves: Flat, Bass, Treble, Voice, Rock, Pop, Electronic, Classical.
+- **Volume up to 600%** (was 300%). The limiter now guards every sound setting, so raised bass and equalizer bands cannot crackle either.
+- **Even volume** — lifts quiet speech and tames loud scenes.
+- **Treble, stereo width and mono.**
+- **Whole-tab processing** — some sites do not share their sound with extensions. The popup says so and offers "Process tab", which applies the effects to the sound of the whole tab.
+
+#### 🎬 Video
+- **Gamma, zoom up to 300%, rotate, mirror and flip.**
+- **Picture-in-picture** and **saving the current frame** right from the popup.
+- **Speed up to 4x** (was 3x), with or without pitch correction. Live streams are never sped up.
+
+#### 🎭 Presets
+- **3 new presets** — Lecture, Nightcore, Slowed + reverb.
+- **Previews** — every card shows its effect on a picture, its sound curve and its speed.
+- **Share codes** — copy any preset as text and paste it on another computer or send it to a friend.
+- **Save changes** — an edited preset can be updated in place.
+
+#### 👍 Everyday Use
+- **Status line** — tells what was found on the page and what to do when something is not processed.
+- **Compare button** — hold it to see and hear the original.
+- **Undo** after applying a preset, resetting or deleting.
+- **Typed values** — click a number and enter an exact one.
+- **8 keyboard shortcuts** instead of 2: volume, speed, next preset and picture-in-picture are new. A short message over the video shows the change.
+- **Spanish, German and French** in addition to English and Russian.
+
+### 🐛 Bug Fixes
+
+1. **Sound no longer disappears** on sites that load media from another server without permission (CORS). Changing any audio setting used to silence such players until the page was reloaded.
+2. **Changes are no longer lost** when the popup is closed right after moving a slider.
+3. **"Reset all" resets the equalizer too.**
+4. **Presets are really saved.** All of them used to share one 8 KB storage item: after about 20 presets new ones were dropped while the popup still said "saved successfully". There is room for about 400 now, and a refused save is reported.
+5. **No more loudness jump above 100%.** 200% used to be 2.4 dB louder than it should be.
+6. **Hidden players are processed** — those created with `new Audio()` (common on music sites) and those inside shadow DOM.
+7. **A site's own video filter survives** while all settings are at their defaults.
+8. **Bass boost no longer clips** below 100% volume.
+9. **The switch tells the truth** — applying a preset while the extension was off showed "on" although nothing was processed.
+10. **Your presets can have the names of built-in ones** without getting mixed up.
+11. **Night mode is warm now.** It used to add blue light instead of removing it.
+12. **Speed stays set** when a site resets it between videos. If you pick a speed in the site's own menu, your choice wins.
+13. **Imported files are checked**, wrong values are limited to a safe range.
+14. **Open tabs work without a reload** after installing or updating.
+15. **The popup follows changes made elsewhere** — by a shortcut, on the settings page or on another device.
+16. **The popup fits small screens**, and the first tooltip is no longer cut off.
+17. **No flash** of the wrong theme or language when the popup opens.
+18. **Shortcut names on the settings page** follow the language chosen in the extension.
+19. **The Russian "Opacity" label** no longer means the opposite of what the slider does.
+
+### 🎨 Design
+
+- One color for each kind of control: blue for video, green for sound, amber for presets. The same colors are used in the new icon.
+- Related controls are grouped, and each group has its own reset button that appears only when something was changed.
+- A slider that can go both ways rests in the middle, so a glance shows what was changed.
+- The settings page was redesigned to match, with a backup section.
+
+### 🔧 Under the Hood
+
+- Video effects are applied with one style sheet per page instead of rewriting the style of every video.
+- An AudioContext is created only when effects are needed and rests 10 seconds after playback stops, which saves battery.
+- All settings, limits and presets live in one place, `shared/settings.js`, and everything read from storage or files is validated.
+- `shared/audio-engine.js` replaces `content/video-audio-processor.js` and also serves whole-tab processing.
+- The engine runs in the extension's isolated world instead of the page's own, so sites cannot interfere with it.
+- New permissions: `scripting`, `tabCapture`, `offscreen`. They add no new warning for existing users. The README explains what each one is for.
+- Icons take 5 KB instead of 1.36 MB.
+
+---
+
 ## v2.2.0 — July 2026
 
 ### 🌐 In-App Language Switching
@@ -169,14 +249,14 @@ v2.0.0/
 
 ### 🎯 Future Plans (v2.1+)
 
-- [ ] Add more languages (Spanish, German, French)
-- [ ] Advanced options page with more settings
-- [ ] Video playback speed control
-- [ ] Audio compressor/limiter
-- [ ] Spectral analyzer visualization
-- [ ] Preset sharing community
-- [ ] Keyboard shortcut customization
-- [ ] Per-site settings
+- [x] Add more languages (Spanish, German, French) — v3.0
+- [x] Advanced options page with more settings — v2.1, v3.0
+- [x] Video playback speed control — v2.2
+- [x] Audio compressor/limiter — v2.2, v3.0
+- [x] Spectral analyzer visualization — v3.0
+- [x] Preset sharing — v3.0, as codes you can paste
+- [x] Keyboard shortcut customization — v2.1, v3.0
+- Per-site settings are not planned: one set of settings for all sites is simpler
 
 ### 💡 Tips for Users
 

@@ -1,0 +1,578 @@
+{
+  "extensionName": {
+    "message": "Video & Audio Manager"
+  },
+  "extensionDescription": {
+    "message": "Lautstärke-Boost, Equalizer, Videofilter, Tempo und Presets für Video und Audio auf jeder Website"
+  },
+  "cmdToggle": {
+    "message": "Effekte ein- oder ausschalten"
+  },
+  "cmdReset": {
+    "message": "Bild und Ton zurücksetzen"
+  },
+  "cmdVolumeUp": {
+    "message": "Lauter"
+  },
+  "cmdVolumeDown": {
+    "message": "Leiser"
+  },
+  "cmdSpeedUp": {
+    "message": "Schneller abspielen"
+  },
+  "cmdSpeedDown": {
+    "message": "Langsamer abspielen"
+  },
+  "cmdNextPreset": {
+    "message": "Nächstes Preset"
+  },
+  "cmdPip": {
+    "message": "Bild-in-Bild"
+  },
+  "enabled": {
+    "message": "Effekte sind an"
+  },
+  "disabled": {
+    "message": "Effekte sind aus"
+  },
+  "videoTab": {
+    "message": "Video"
+  },
+  "audioTab": {
+    "message": "Ton"
+  },
+  "equalizerTab": {
+    "message": "Equalizer"
+  },
+  "presetsTab": {
+    "message": "Presets"
+  },
+  "donateTab": {
+    "message": "Spenden"
+  },
+  "compareHint": {
+    "message": "Gedrückt halten, um das Original zu sehen und zu hören"
+  },
+  "screenshotHint": {
+    "message": "Aktuelles Bild speichern"
+  },
+  "switchLanguage": {
+    "message": "Sprache"
+  },
+  "advancedSettings": {
+    "message": "Einstellungen"
+  },
+  "resetBtn": {
+    "message": "Zurücksetzen"
+  },
+  "resetAll": {
+    "message": "Alles zurücksetzen"
+  },
+  "resetOne": {
+    "message": "Auf Standard zurücksetzen"
+  },
+  "groupResetDone": {
+    "message": "Bereich zurückgesetzt"
+  },
+  "settingsResetDone": {
+    "message": "Alles auf Standard zurückgesetzt"
+  },
+  "undo": {
+    "message": "Rückgängig"
+  },
+  "turnOn": {
+    "message": "Einschalten"
+  },
+  "statusReload": {
+    "message": "Seite neu laden, um zu starten"
+  },
+  "reload": {
+    "message": "Neu laden"
+  },
+  "statusRestricted": {
+    "message": "Der Browser lässt hier keine Erweiterungen zu"
+  },
+  "statusCaptured": {
+    "message": "Ton des ganzen Tabs wird bearbeitet"
+  },
+  "stop": {
+    "message": "Stoppen"
+  },
+  "statusBlocked": {
+    "message": "Die Website gibt den Ton nicht frei"
+  },
+  "captureTab": {
+    "message": "Tab bearbeiten"
+  },
+  "statusGesture": {
+    "message": "Auf die Seite klicken, um Toneffekte zu starten"
+  },
+  "statusEmpty": {
+    "message": "Noch kein Video oder Audio gefunden"
+  },
+  "statusFound": {
+    "message": "Gefunden: Video $1, Audio $2"
+  },
+  "captureStarted": {
+    "message": "Effekte gelten für den ganzen Tab. Falls das Vollbild im Tab bleibt, F11 drücken."
+  },
+  "captureFailed": {
+    "message": "Dieser Tab konnte nicht bearbeitet werden"
+  },
+  "pipFailed": {
+    "message": "Dieses Video erlaubt kein Bild-in-Bild"
+  },
+  "screenshotBlocked": {
+    "message": "Diese Website erlaubt keine Bildaufnahmen"
+  },
+  "screenshotSaved": {
+    "message": "Bild in Downloads gespeichert"
+  },
+  "storageFull": {
+    "message": "Der Sync-Speicher ist voll. Lösche ein nicht mehr benötigtes Preset."
+  },
+  "saveFailed": {
+    "message": "Speichern fehlgeschlagen. Bitte gleich noch einmal versuchen."
+  },
+  "groupPlayback": {
+    "message": "Wiedergabe"
+  },
+  "groupPicture": {
+    "message": "Bild"
+  },
+  "groupEffects": {
+    "message": "Effekte"
+  },
+  "groupFrame": {
+    "message": "Ausschnitt"
+  },
+  "speed": {
+    "message": "Tempo"
+  },
+  "preservePitch": {
+    "message": "Tonhöhe beibehalten"
+  },
+  "brightness": {
+    "message": "Helligkeit"
+  },
+  "contrast": {
+    "message": "Kontrast"
+  },
+  "saturation": {
+    "message": "Sättigung"
+  },
+  "gamma": {
+    "message": "Gamma"
+  },
+  "sharpness": {
+    "message": "Schärfe"
+  },
+  "temperature": {
+    "message": "Farbtemperatur"
+  },
+  "hue": {
+    "message": "Farbton"
+  },
+  "vignette": {
+    "message": "Vignette"
+  },
+  "blur": {
+    "message": "Unschärfe"
+  },
+  "grayscale": {
+    "message": "Schwarz-Weiß"
+  },
+  "sepia": {
+    "message": "Sepia"
+  },
+  "invertColors": {
+    "message": "Farbumkehr"
+  },
+  "opacity": {
+    "message": "Deckkraft"
+  },
+  "zoom": {
+    "message": "Zoom"
+  },
+  "mirror": {
+    "message": "Spiegeln"
+  },
+  "flip": {
+    "message": "Umdrehen"
+  },
+  "rotate": {
+    "message": "Um 90° drehen"
+  },
+  "groupTone": {
+    "message": "Klang und Stereo"
+  },
+  "volume": {
+    "message": "Lautstärke"
+  },
+  "bass": {
+    "message": "Bässe"
+  },
+  "treble": {
+    "message": "Höhen"
+  },
+  "stereoPan": {
+    "message": "Balance"
+  },
+  "stereoWidth": {
+    "message": "Stereobreite"
+  },
+  "reverseStereo": {
+    "message": "Links und rechts tauschen"
+  },
+  "leveler": {
+    "message": "Angleichen"
+  },
+  "reverb": {
+    "message": "Hall"
+  },
+  "echo": {
+    "message": "Echo"
+  },
+  "center": {
+    "message": "Mitte"
+  },
+  "leftShort": {
+    "message": "L"
+  },
+  "rightShort": {
+    "message": "R"
+  },
+  "mono": {
+    "message": "Mono"
+  },
+  "limiterActive": {
+    "message": "Limiter"
+  },
+  "limiterHint": {
+    "message": "Laute Spitzen werden abgefangen. Für klareren Klang Lautstärke oder angehobene Bänder senken."
+  },
+  "eqHint": {
+    "message": "Punkte ziehen, Doppelklick setzt einen zurück. Die Balken zeigen den laufenden Ton."
+  },
+  "eqFlat": {
+    "message": "Neutral"
+  },
+  "eqBass": {
+    "message": "Bass"
+  },
+  "eqTreble": {
+    "message": "Höhen"
+  },
+  "eqVocal": {
+    "message": "Stimme"
+  },
+  "eqRock": {
+    "message": "Rock"
+  },
+  "eqPop": {
+    "message": "Pop"
+  },
+  "eqElectronic": {
+    "message": "Elektronik"
+  },
+  "eqClassical": {
+    "message": "Klassik"
+  },
+  "myPresets": {
+    "message": "Meine Presets"
+  },
+  "savePreset": {
+    "message": "Speichern"
+  },
+  "addPreset": {
+    "message": "Hinzufügen"
+  },
+  "updatePreset": {
+    "message": "Änderungen speichern"
+  },
+  "sharePreset": {
+    "message": "Code kopieren"
+  },
+  "shareHint": {
+    "message": "Den Code auf einem anderen Computer hier einfügen oder weitergeben"
+  },
+  "deletePreset": {
+    "message": "Löschen"
+  },
+  "presetNameOrCode": {
+    "message": "Name oder Code des Presets"
+  },
+  "presetModified": {
+    "message": "Preset „$1“ hat ungespeicherte Änderungen."
+  },
+  "presetNone": {
+    "message": "Die aktuellen Einstellungen sind nicht als Preset gespeichert. Mit einem Namen bleiben sie erhalten."
+  },
+  "presetApplied": {
+    "message": "Preset „$1“ angewendet"
+  },
+  "presetSaved": {
+    "message": "Preset „$1“ gespeichert"
+  },
+  "presetDeleted": {
+    "message": "Preset „$1“ gelöscht"
+  },
+  "sharedPreset": {
+    "message": "Geteiltes Preset"
+  },
+  "codeCopied": {
+    "message": "Code kopiert"
+  },
+  "codeInvalid": {
+    "message": "Der Code ist beschädigt oder unvollständig"
+  },
+  "copyFailed": {
+    "message": "Der Code konnte nicht kopiert werden"
+  },
+  "presetDefault": {
+    "message": "Standard"
+  },
+  "presetCinematic": {
+    "message": "Kino"
+  },
+  "presetVintage": {
+    "message": "Vintage"
+  },
+  "presetNight": {
+    "message": "Nachtmodus"
+  },
+  "presetBassBoost": {
+    "message": "Bass-Boost"
+  },
+  "presetVoiceClarity": {
+    "message": "Klare Stimmen"
+  },
+  "presetWarm": {
+    "message": "Warme Töne"
+  },
+  "presetCool": {
+    "message": "Kühle Töne"
+  },
+  "presetHighContrast": {
+    "message": "Hoher Kontrast"
+  },
+  "presetLecture": {
+    "message": "Vorlesung"
+  },
+  "presetNightcore": {
+    "message": "Nightcore"
+  },
+  "presetSlowed": {
+    "message": "Slowed + reverb"
+  },
+  "presetDescriptionDefault": {
+    "message": "Bild und Ton genau so, wie die Website sie liefert."
+  },
+  "presetDescriptionCinematic": {
+    "message": "Mehr Kontrast, ruhigere Farben, leichte Vignette und etwas mehr Bass."
+  },
+  "presetDescriptionVintage": {
+    "message": "Sepia, weicher Fokus und der Klang eines alten Radios."
+  },
+  "presetDescriptionNight": {
+    "message": "Dunkleres, wärmeres Bild mit weniger Blaulicht. Leise Sprache bleibt hörbar, laute Szenen erschrecken nicht."
+  },
+  "presetDescriptionBassBoost": {
+    "message": "Kräftige Bässe. Das Bild bleibt unverändert."
+  },
+  "presetDescriptionVoiceClarity": {
+    "message": "Hebt Sprache hervor und entfernt Dröhnen. Gut für Filme und Podcasts."
+  },
+  "presetDescriptionWarm": {
+    "message": "Gemütliche warme Farben und ein weicherer Klang."
+  },
+  "presetDescriptionCool": {
+    "message": "Klare kühle Farben und deutlichere Höhen."
+  },
+  "presetDescriptionHighContrast": {
+    "message": "Starker Kontrast, satte Farben und scharfe Kanten."
+  },
+  "presetDescriptionLecture": {
+    "message": "1,5-faches Tempo, gleichmäßige Lautstärke und klare Sprache."
+  },
+  "presetDescriptionNightcore": {
+    "message": "Schneller und höher: 1,25-fach ohne Tonhöhenkorrektur."
+  },
+  "presetDescriptionSlowed": {
+    "message": "0,85-fach mit tieferem Ton, Hall und tiefem Bass."
+  },
+  "tooltipSpeed": {
+    "message": "Von 0,25× bis 4×. Livestreams werden nicht beschleunigt."
+  },
+  "tooltipPreservePitch": {
+    "message": "Ausgeschaltet klingen Stimmen schneller höher und langsamer tiefer"
+  },
+  "tooltipBrightness": {
+    "message": "Macht das ganze Bild heller oder dunkler"
+  },
+  "tooltipContrast": {
+    "message": "Unterschied zwischen hellen und dunklen Bereichen"
+  },
+  "tooltipSaturation": {
+    "message": "Wie kräftig die Farben sind"
+  },
+  "tooltipGamma": {
+    "message": "Hellt dunkle Szenen auf, ohne helle zu überstrahlen"
+  },
+  "tooltipSharpness": {
+    "message": "Rechts: schärfere Kanten. Links: weicheres Bild."
+  },
+  "tooltipTemperature": {
+    "message": "Rechts wärmer, links kühler"
+  },
+  "tooltipHue": {
+    "message": "Verschiebt alle Farben auf dem Farbkreis"
+  },
+  "tooltipGrayscale": {
+    "message": "Entfernt die Farbe"
+  },
+  "tooltipInvert": {
+    "message": "Macht das Bild zum Negativ"
+  },
+  "tooltipSepia": {
+    "message": "Der Braunton alter Fotos"
+  },
+  "tooltipBlur": {
+    "message": "Zeichnet das ganze Bild weich"
+  },
+  "tooltipVignette": {
+    "message": "Dunkelt die Bildränder ab"
+  },
+  "tooltipOpacity": {
+    "message": "Bei niedrigen Werten scheint die Seite durch das Video"
+  },
+  "tooltipZoom": {
+    "message": "Holt das Bild näher heran, etwa um schwarze Balken auszublenden"
+  },
+  "tooltipVolume": {
+    "message": "100% entspricht der Lautstärke der Website, das Maximum ist 600%. Der Limiter verhindert, dass laute Stellen verzerren."
+  },
+  "tooltipBass": {
+    "message": "Tiefe Frequenzen unter 200 Hz"
+  },
+  "tooltipTreble": {
+    "message": "Hohe Frequenzen über 4 kHz"
+  },
+  "tooltipPan": {
+    "message": "Verschiebt den Ton nach links oder rechts"
+  },
+  "tooltipWidth": {
+    "message": "0% ist Mono, praktisch mit nur einem Ohrhörer. 200% ist extra breit."
+  },
+  "tooltipStereoReverse": {
+    "message": "Falls die Kopfhörer falsch herum sitzen"
+  },
+  "tooltipLeveler": {
+    "message": "Hebt leise Sprache an und zähmt laute Szenen"
+  },
+  "tooltipReverb": {
+    "message": "Der Klang eines großen Raums"
+  },
+  "tooltipDelay": {
+    "message": "Wiederholt den Ton kurz darauf"
+  },
+  "appearanceSection": {
+    "message": "Darstellung"
+  },
+  "languageLabel": {
+    "message": "Sprache"
+  },
+  "languageAuto": {
+    "message": "Wie im Browser"
+  },
+  "themeLabel": {
+    "message": "Design"
+  },
+  "themeDark": {
+    "message": "Dunkel"
+  },
+  "themeLight": {
+    "message": "Hell"
+  },
+  "themeSystem": {
+    "message": "Wie im System"
+  },
+  "showTooltipsLabel": {
+    "message": "Regler erklären, wenn die Maus auf dem Namen steht"
+  },
+  "showHudLabel": {
+    "message": "Änderungen auf der Seite anzeigen"
+  },
+  "showHudHint": {
+    "message": "Eine kurze Meldung über dem Video bei Tastenkürzeln"
+  },
+  "reverbQualityLabel": {
+    "message": "Hallqualität"
+  },
+  "reverbQualityHint": {
+    "message": "Höhere Qualität klingt länger nach und braucht mehr CPU"
+  },
+  "qualityLow": {
+    "message": "Niedrig"
+  },
+  "qualityMedium": {
+    "message": "Mittel"
+  },
+  "qualityHigh": {
+    "message": "Hoch"
+  },
+  "shortcutsSection": {
+    "message": "Tastenkürzel"
+  },
+  "openShortcuts": {
+    "message": "Tastenkürzel ändern"
+  },
+  "shortcutNotSet": {
+    "message": "Nicht belegt"
+  },
+  "backupSection": {
+    "message": "Sicherung und Zurücksetzen"
+  },
+  "backupHint": {
+    "message": "Die Datei enthält alle Einstellungen und deine Presets."
+  },
+  "exportSettings": {
+    "message": "Einstellungen exportieren"
+  },
+  "importSettings": {
+    "message": "Einstellungen importieren"
+  },
+  "settingsImported": {
+    "message": "Einstellungen importiert"
+  },
+  "invalidFileFormat": {
+    "message": "Das ist keine Einstellungsdatei"
+  },
+  "resetToDefaultsBtn": {
+    "message": "Alle Einstellungen zurücksetzen"
+  },
+  "resetKeepsPresets": {
+    "message": "Eigene Presets und die Sprache bleiben beim Zurücksetzen erhalten."
+  },
+  "settingsSaved": {
+    "message": "Gespeichert"
+  },
+  "aboutSection": {
+    "message": "Über"
+  },
+  "aboutText": {
+    "message": "Entwickelt von Aristarh Ucolov. Wenn dir die Erweiterung hilft, freut sich der Entwickler über eine Rezension oder einen Kaffee."
+  },
+  "rateExtension": {
+    "message": "Rezension schreiben"
+  },
+  "donateViaCoffee": {
+    "message": "Kaffee spendieren"
+  },
+  "reportProblem": {
+    "message": "Problem melden"
+  },
+  "autosaveNote": {
+    "message": "Änderungen werden automatisch gespeichert."
+  }
+}

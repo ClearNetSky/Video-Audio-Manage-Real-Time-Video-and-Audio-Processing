@@ -1,355 +1,127 @@
 /* ================================================================
-   Video & Audio Manager — options page styles (v2.1 redesign)
+   Video & Audio Manager - options page
+   Colours and basic controls live in shared/theme.css
    ================================================================ */
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-:root {
-  --accent: #8b5cf6;
-  --accent-2: #6366f1;
-  --accent-grad: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
-  --accent-soft: rgba(139, 92, 246, 0.14);
-  --danger: #ef4444;
-  --danger-hover: #dc2626;
-  --radius: 12px;
-  --radius-sm: 8px;
-  --speed: 0.2s;
-}
-
-body.dark {
-  --bg: #0f1117;
-  --panel: #171b26;
-  --panel-2: #1e2432;
-  --text: #e8eaf1;
-  --text-dim: #98a0b3;
-  --border: rgba(255, 255, 255, 0.07);
-  --track: #2a3040;
-  --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-}
-
-body.light {
-  --bg: #f4f5fa;
-  --panel: #ffffff;
-  --panel-2: #edeff6;
-  --text: #1c2130;
-  --text-dim: #5c6577;
-  --border: rgba(20, 25, 45, 0.09);
-  --track: #d9deea;
-  --shadow: 0 4px 16px rgba(25, 30, 60, 0.1);
-}
-
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Ubuntu, sans-serif;
   font-size: 14px;
-  line-height: 1.5;
-  background-color: var(--bg);
-  color: var(--text);
-  transition: background-color var(--speed), color var(--speed);
 }
 
-.container {
-  max-width: 640px;
+main {
+  max-width: 680px;
   margin: 0 auto;
-  padding: 32px 20px 40px;
+  padding: 36px 20px 80px;
 }
-
-/* ---------------- Header ---------------- */
 
 header {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 24px;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 
-.brand-logo {
-  flex: 0 0 auto;
-  width: 46px;
-  height: 46px;
-  border-radius: 13px;
-  background: var(--accent-grad);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 14px rgba(124, 92, 246, 0.35);
+h1 {
+  font-size: 24px;
+  line-height: 1.25;
 }
 
-.brand-logo svg {
-  width: 26px;
-  height: 26px;
+header p,
+.hint,
+.autosave,
+small {
+  color: var(--muted);
 }
 
-header h1 {
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+section {
+  padding: 18px 0 20px;
+  border-top: 1px solid var(--line);
 }
 
-.subtitle {
-  font-size: 12.5px;
-  color: var(--text-dim);
+section.audio {
+  --accent: var(--audio);
 }
 
-/* ---------------- Sections ---------------- */
-
-.settings-section {
-  margin-bottom: 16px;
-  padding: 20px;
-  background-color: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+section.presets {
+  --accent: var(--presets);
 }
 
-.settings-section h2 {
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--accent);
-  margin-bottom: 16px;
+h2 {
+  margin-bottom: 8px;
+  font-size: 15px;
 }
 
-.control-group {
-  margin-bottom: 16px;
-}
-
-.control-group:last-child {
-  margin-bottom: 0;
-}
-
-.control-group > label {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.control-group select {
-  width: 100%;
-  max-width: 280px;
-  padding: 9px 12px;
-  background-color: var(--panel-2);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-size: 13px;
-  font-family: inherit;
-  cursor: pointer;
-  outline: none;
-  transition: border-color var(--speed);
-}
-
-.control-group select:hover,
-.control-group select:focus {
-  border-color: var(--accent);
-}
-
-.hint {
-  margin-top: 8px;
-  font-size: 12px;
-  color: var(--text-dim);
-}
-
-/* ---------------- Checkbox rows (mini switch) ---------------- */
-
-.checkbox-group {
+.option {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 24px;
+  min-height: 44px;
+  padding: 5px 0;
 }
 
-.checkbox-group > label:first-child {
-  margin-bottom: 0;
-  cursor: pointer;
-  user-select: none;
+.option label {
   flex: 1;
 }
 
-.mini-switch {
-  position: relative;
-  display: inline-block;
-  width: 40px;
-  height: 22px;
-  flex: 0 0 auto;
+.option small {
+  display: block;
+  font-size: 12.5px;
 }
 
-.mini-switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
+.option .field {
+  width: 220px;
 }
 
-.mini-slider {
-  position: absolute;
-  cursor: pointer;
-  inset: 0;
-  background-color: var(--track);
-  transition: background var(--speed);
-  border-radius: 22px;
-}
-
-.mini-slider:before {
-  position: absolute;
-  content: "";
-  height: 16px;
-  width: 16px;
-  left: 3px;
-  bottom: 3px;
-  background-color: #fff;
-  transition: transform var(--speed);
-  border-radius: 50%;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-}
-
-.mini-switch input:checked + .mini-slider {
-  background: var(--accent-grad);
-}
-
-.mini-switch input:checked + .mini-slider:before {
-  transform: translateX(18px);
-}
-
-/* ---------------- Shortcuts ---------------- */
-
-.shortcut-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.shortcut-row {
+.shortcut {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
-  background: var(--panel-2);
-  border-radius: var(--radius-sm);
-  font-size: 13px;
+  gap: 24px;
+  min-height: 36px;
 }
 
-.shortcut-key {
-  font-family: 'Consolas', 'SF Mono', monospace;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-radius: 6px;
-  padding: 3px 10px;
+kbd {
+  padding: 2px 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  font: 600 12.5px/1.6 Consolas, 'SF Mono', monospace;
   white-space: nowrap;
 }
 
-.shortcut-key.unset {
-  color: var(--text-dim);
-  background: transparent;
-  border: 1px dashed var(--border);
+.unset {
+  color: var(--muted);
+  font-size: 12.5px;
 }
 
-/* ---------------- Buttons ---------------- */
-
-.btn-ghost,
-.btn-danger {
-  padding: 10px 16px;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
-  font-family: inherit;
-  transition: background var(--speed), color var(--speed), border-color var(--speed), box-shadow var(--speed);
-}
-
-.btn-ghost {
-  background: var(--panel-2);
-  color: var(--text);
-  border: 1px solid var(--border);
-}
-
-.btn-ghost:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.btn-danger {
-  width: 100%;
-  margin-top: 10px;
-  background: transparent;
-  color: var(--danger);
-  border: 1px solid var(--danger);
-}
-
-.btn-danger:hover,
-.btn-danger.confirming {
-  background: var(--danger);
-  color: #fff;
-}
-
-.button-row {
+.actions {
   display: flex;
-  gap: 10px;
   flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 8px;
 }
 
-.button-row button {
-  flex: 1;
+.hint {
+  font-size: 12.5px;
 }
 
-.autosave-note {
-  text-align: center;
-  font-size: 12px;
-  color: var(--text-dim);
-  margin-top: 8px;
+.autosave {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
 }
-
-/* ---------------- Toast ---------------- */
 
 .toast {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  transform: translate(-50%, 20px);
-  background: var(--panel-2);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow);
-  padding: 10px 20px;
-  font-size: 13px;
-  font-weight: 600;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s, transform 0.25s;
-  z-index: 1000;
+  bottom: 28px;
 }
 
-.toast.show {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
+@media (max-width: 520px) {
+  .option {
+    flex-wrap: wrap;
+    gap: 6px 16px;
+  }
 
-.toast.error {
-  border-color: var(--danger);
-  color: var(--danger);
-}
-
-/* ---------------- Accessibility ---------------- */
-
-button:focus-visible,
-input:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+  .option .field {
+    width: 100%;
   }
 }

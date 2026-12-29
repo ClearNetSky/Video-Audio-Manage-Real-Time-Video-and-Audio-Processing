@@ -1,853 +1,872 @@
-document.addEventListener('DOMContentLoaded', async function() {
-    // Localization must be ready before anything renders text
-    // (MV3 CSP forbids inline scripts, so this runs from popup.js)
-    await i18n.init();
+// Popup: controls with live preview in the active tab, equalizer, presets
+(async () => {
+    'use strict';
 
-    const DEFAULT_VIDEO_SETTINGS = {
-        brightness: 100, contrast: 100, saturation: 100,
-        sharpness: 0, hue: 0, grayscale: 0,
-        invert: 0, sepia: 0, blur: 0,
-        opacity: 100, vignette: 0, temperature: 0,
-        speed: 100
-    };
-    const DEFAULT_AUDIO_SETTINGS = {
-        volume: 100, bass: 0, pan: 0,
-        reverb: false, reverbLevel: 30,
-        delay: false, delayLevel: 30,
-        stereoReverse: false,
-        equalizer: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-    };
+    const {
+        VIDEO_CONTROLS, VIDEO_FLAGS, AUDIO_CONTROLS, EQ_FREQUENCIES, EQ_LIMIT, EQ_PRESETS, BUILT_IN_PRESETS,
+        ENGINE_KEYS, STATE_KEYS, PRESET_PREFIX, normalizeState, defaultVideo, defaultAudio, isAudioNeutral, same, snap,
+        unpackPreset, cleanPresetName, listCustomPresets, saveCustomPreset, migrateStorage, encodePreset, decodePreset
+    } = VAMSettings;
 
-    let currentSettings = {
-        videoSettings: { ...DEFAULT_VIDEO_SETTINGS },
-        audioSettings: { ...DEFAULT_AUDIO_SETTINGS },
-        enabled: true
-    };
-    let saveTimeout;
-    let tooltipsEnabled = true;
+    const SAVED_KEYS = ['videoSettings', 'audioSettings', 'enabled', 'lastPreset'];
+    const DEFAULTS = { videoSettings: defaultVideo(), audioSettings: defaultAudio() };
+    const CONTROLS = { ...VIDEO_CONTROLS, ...AUDIO_CONTROLS };
 
-    // Show real version from the manifest
-    const version = chrome.runtime.getManifest().version;
-    document.getElementById('versionValue').textContent = version;
-    document.querySelectorAll('.credits-version').forEach((el) => { el.textContent = version; });
+    const t = (key, values) => i18n.getMessage(key, values);
+    const pick = (source, keys) => Object.fromEntries(keys.map((key) => [key, source[key]]));
 
-    /* ---------------- Toast & inline confirmation ---------------- */
-
-    let toastTimeout;
-    function showToast(message, isError) {
-        const toast = document.getElementById('toast');
-        toast.textContent = message;
-        toast.classList.toggle('error', !!isError);
-        toast.classList.add('show');
-        clearTimeout(toastTimeout);
-        toastTimeout = setTimeout(() => toast.classList.remove('show'), 2200);
+    function create(tag, attributes = {}, ...children) {
+        const element = document.createElement(tag);
+        for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+        element.append(...children);
+        return element;
     }
 
-    // Two-step confirmation: first click arms the button, second confirms.
-    // window.confirm() is unreliable in MV3 popups.
-    function confirmClick(button, onConfirm) {
-        if (button.dataset.confirming === 'true') {
-            delete button.dataset.confirming;
-            button.classList.remove('confirming');
-            button.textContent = button.dataset.originalText;
-            onConfirm();
-            return;
-        }
-        button.dataset.confirming = 'true';
-        button.dataset.originalText = button.textContent;
-        button.classList.add('confirming');
-        button.textContent = i18n.getMessage('confirmQuestion');
-        setTimeout(() => {
-            if (button.dataset.confirming === 'true') {
-                delete button.dataset.confirming;
-                button.classList.remove('confirming');
-                button.textContent = button.dataset.originalText;
-            }
-        }, 3000);
+    function icon(name) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        svg.setAttribute('class', 'icon');
+        use.setAttribute('href', `#i-${name}`);
+        svg.append(use);
+        return svg;
     }
 
-    /* ---------------- Theme ---------------- */
+    let state = normalizeState(null);
+    let customPresets = [];
 
-    function applyTheme(theme) {
-        let resolved = theme || 'dark';
-        if (resolved === 'system') {
-            resolved = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-        }
-        document.body.classList.remove('dark', 'light');
-        document.body.classList.add(resolved);
-    }
+    const groupOf = (key) => (key in VIDEO_CONTROLS || key in VIDEO_FLAGS ? 'videoSettings' : 'audioSettings');
+    const valueOf = (key) => state[groupOf(key)][key];
+    const isChanged = (key) => !same(valueOf(key), DEFAULTS[groupOf(key)][key]);
 
-    /* ---------------- Language switching ---------------- */
+    /* ---------------- Changing and saving ---------------- */
 
-    const langBtn = document.getElementById('langToggle');
+    let saveTimer = 0;
+    let previewRequest = 0;
 
-    function updateLangButton() {
-        langBtn.textContent = i18n.getLanguage().toUpperCase();
-        langBtn.title = i18n.getMessage('switchLanguage');
-    }
-
-    langBtn.addEventListener('click', async () => {
-        const next = i18n.getLanguage() === 'ru' ? 'en' : 'ru';
-        await i18n.setLanguage(next);
-        relocalize();
-    });
-
-    // Re-renders every localized string after a language change
-    function relocalize() {
-        i18n.localizePage();
-        updateLangButton();
-        updateUIWithSettings();
-        renderPresetGrid();
-        rebuildTooltips();
-        applyValueChipTitles();
-    }
-
-    /* ---------------- Tabs ---------------- */
-
-    const tabBtns = document.querySelectorAll('.tab-btn');
-    const tabContents = document.querySelectorAll('.tab-content');
-
-    tabBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            const tabId = btn.getAttribute('data-tab');
-            tabBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            tabContents.forEach(content => {
-                content.classList.toggle('active', content.id === `${tabId}-tab`);
-            });
+    function changed() {
+        render();
+        previewRequest ||= requestAnimationFrame(() => {
+            previewRequest = 0;
+            sendState(state);
         });
-    });
-
-    // Dot badge on tabs whose settings differ from defaults
-    function updateTabBadges() {
-        const vs = currentSettings.videoSettings;
-        const as = currentSettings.audioSettings;
-
-        const videoChanged = videoControls.some(
-            (c) => (vs[c] ?? DEFAULT_VIDEO_SETTINGS[c]) !== DEFAULT_VIDEO_SETTINGS[c]);
-        const audioChanged = ['volume', 'bass', 'pan'].some(
-            (c) => (as[c] ?? DEFAULT_AUDIO_SETTINGS[c]) !== DEFAULT_AUDIO_SETTINGS[c]) ||
-            !!as.reverb || !!as.delay || !!as.stereoReverse;
-        const eqChanged = (as.equalizer || []).some((v) => v !== 0);
-
-        document.querySelector('.tab-btn[data-tab="video"]').classList.toggle('has-changes', videoChanged);
-        document.querySelector('.tab-btn[data-tab="audio"]').classList.toggle('has-changes', audioChanged);
-        document.querySelector('.tab-btn[data-tab="equalizer"]').classList.toggle('has-changes', eqChanged);
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(save, 400);
     }
 
-    /* ---------------- Settings load / UI sync ---------------- */
-
-    function loadSettings() {
-        chrome.storage.sync.get(['videoSettings', 'audioSettings', 'enabled', 'uiTheme', 'showTooltips'], (data) => {
-            if (data.videoSettings) {
-                currentSettings.videoSettings = { ...DEFAULT_VIDEO_SETTINGS, ...data.videoSettings };
-            }
-            if (data.audioSettings) {
-                currentSettings.audioSettings = { ...DEFAULT_AUDIO_SETTINGS, ...data.audioSettings };
-            }
-            if (typeof data.enabled !== 'undefined') {
-                currentSettings.enabled = data.enabled;
-            }
-            tooltipsEnabled = data.showTooltips !== false;
-
-            updateUIWithSettings();
-            sendSettingsToContent();
-            applyTheme(data.uiTheme);
-            rebuildTooltips();
-        });
+    function save() {
+        clearTimeout(saveTimer);
+        saveTimer = 0;
+        return guarded(() => chrome.storage.sync.set(pick(state, SAVED_KEYS)));
     }
 
-    function updateUIWithSettings() {
-        document.getElementById('extensionToggle').checked = currentSettings.enabled;
-        document.body.classList.toggle('ext-off', !currentSettings.enabled);
+    // The popup vanishes the moment the user clicks elsewhere, often before the timer fires
+    const flush = () => { if (saveTimer) save(); };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-        videoControls.forEach((control) => {
-            setSliderValue(control, currentSettings.videoSettings[control] ?? DEFAULT_VIDEO_SETTINGS[control]);
-        });
+    function set(key, value) {
+        state[groupOf(key)][key] = value;
+        changed();
+    }
 
-        setSliderValue('volume', currentSettings.audioSettings.volume);
-        setSliderValue('bass', currentSettings.audioSettings.bass);
-        setSliderValue('pan', currentSettings.audioSettings.pan);
-        setSliderValue('reverbLevel', currentSettings.audioSettings.reverbLevel);
-        setSliderValue('delayLevel', currentSettings.audioSettings.delayLevel);
+    function reset(keys) {
+        for (const key of keys) state[groupOf(key)][key] = structuredClone(DEFAULTS[groupOf(key)][key]);
+        changed();
+    }
 
-        document.getElementById('stereoReverse').checked = currentSettings.audioSettings.stereoReverse || false;
-        document.getElementById('reverb').checked = currentSettings.audioSettings.reverb || false;
-        document.getElementById('delay').checked = currentSettings.audioSettings.delay || false;
-
-        if (currentSettings.audioSettings.equalizer) {
-            eqIds.forEach((id, index) => {
-                const slider = document.getElementById(id);
-                const value = currentSettings.audioSettings.equalizer[index];
-                if (slider && value !== undefined) {
-                    slider.value = value;
-                    updateEQDisplay(id, value);
+    // Cheaper for the user than an "Are you sure?" on every click
+    function withUndo(message, action) {
+        const before = structuredClone(state);
+        action();
+        changed();
+        toast.show(message, {
+            action: {
+                label: t('undo'),
+                run: () => {
+                    state = before;
+                    changed();
                 }
-            });
-        }
-
-        toggleDependentControls();
-        updateTabBadges();
-    }
-
-    function setSliderValue(id, value) {
-        const slider = document.getElementById(id);
-        if (slider) {
-            slider.value = value;
-            updateSliderDisplay(id, value);
-        }
-    }
-
-    function updateSliderDisplay(id, value) {
-        const displayElement = document.getElementById(`${id}Value`);
-        if (displayElement) {
-            switch (id) {
-                case 'brightness':
-                case 'contrast':
-                case 'saturation':
-                case 'volume':
-                case 'opacity':
-                case 'grayscale':
-                case 'invert':
-                case 'sepia':
-                case 'reverbLevel':
-                case 'delayLevel':
-                case 'vignette':
-                    displayElement.textContent = `${value}%`;
-                    break;
-                case 'speed':
-                    displayElement.textContent = `${parseFloat((value / 100).toFixed(2))}x`;
-                    break;
-                case 'sharpness':
-                case 'temperature':
-                    displayElement.textContent = value > 0 ? `+${value}` : `${value}`;
-                    break;
-                case 'hue':
-                    displayElement.textContent = `${value}°`;
-                    break;
-                case 'blur':
-                    displayElement.textContent = `${value}px`;
-                    break;
-                case 'bass':
-                    displayElement.textContent = `${value}dB`;
-                    break;
-                case 'pan':
-                    if (value === 0) {
-                        displayElement.textContent = i18n.getMessage('center');
-                    } else if (value < 0) {
-                        displayElement.textContent = `${i18n.getMessage('left')} ${Math.abs(value)}%`;
-                    } else {
-                        displayElement.textContent = `${i18n.getMessage('right')} ${value}%`;
-                    }
-                    break;
-                default:
-                    displayElement.textContent = value;
-            }
-        }
-
-        // Fill the track up to the current position
-        const slider = document.getElementById(id);
-        if (slider) {
-            const min = parseFloat(slider.min);
-            const max = parseFloat(slider.max);
-            const percentage = ((value - min) / (max - min)) * 100;
-            slider.style.background = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${percentage}%, var(--track) ${percentage}%, var(--track) 100%)`;
-        }
-    }
-
-    function updateEQDisplay(id, value) {
-        const displayElement = document.getElementById(`${id}-value`);
-        if (displayElement) {
-            displayElement.textContent = `${value > 0 ? '+' : ''}${value}`;
-        }
-    }
-
-    function toggleDependentControls() {
-        document.getElementById('reverbLevelGroup').style.display =
-            document.getElementById('reverb').checked ? 'block' : 'none';
-        document.getElementById('delayLevelGroup').style.display =
-            document.getElementById('delay').checked ? 'block' : 'none';
-    }
-
-    // Manual tweaks mean the current state no longer matches a preset
-    function markCustomized() {
-        activePresetName = null;
-        highlightActiveChip();
-        updateTabBadges();
-    }
-
-    /* ---------------- Control listeners ---------------- */
-
-    document.getElementById('extensionToggle').addEventListener('change', function() {
-        currentSettings.enabled = this.checked;
-        document.body.classList.toggle('ext-off', !this.checked);
-        sendSettingsToContent();
-        chrome.storage.sync.set({ enabled: currentSettings.enabled });
-    });
-
-    const videoControls = ['speed', 'brightness', 'contrast', 'saturation', 'sharpness', 'temperature',
-                           'hue', 'grayscale', 'invert', 'sepia', 'blur', 'opacity', 'vignette'];
-
-    videoControls.forEach(control => {
-        const slider = document.getElementById(control);
-        if (slider) {
-            slider.addEventListener('input', () => {
-                const value = parseInt(slider.value, 10);
-                updateSliderDisplay(control, value);
-                currentSettings.videoSettings[control] = value;
-                markCustomized();
-                sendSettingsToContent();
-                scheduleSave();
-            });
-        }
-    });
-
-    const eqIds = ['eq-32', 'eq-64', 'eq-125', 'eq-250', 'eq-500', 'eq-1k', 'eq-2k', 'eq-4k', 'eq-8k', 'eq-16k'];
-    eqIds.forEach((id, index) => {
-        const slider = document.getElementById(id);
-        if (slider) {
-            slider.addEventListener('input', () => {
-                const value = parseFloat(slider.value);
-                updateEQDisplay(id, value);
-                if (!currentSettings.audioSettings.equalizer) {
-                    currentSettings.audioSettings.equalizer = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-                }
-                currentSettings.audioSettings.equalizer[index] = value;
-                markCustomized();
-                sendSettingsToContent();
-                scheduleSave();
-            });
-        }
-    });
-
-    document.getElementById('eqResetBtn').addEventListener('click', () => {
-        currentSettings.audioSettings.equalizer = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-        eqIds.forEach((id) => {
-            const slider = document.getElementById(id);
-            if (slider) {
-                slider.value = 0;
-                updateEQDisplay(id, 0);
             }
         });
-        markCustomized();
-        sendSettingsToContent();
-        scheduleSave();
-    });
-
-    document.getElementById('videoResetBtn').addEventListener('click', () => {
-        currentSettings.videoSettings = { ...DEFAULT_VIDEO_SETTINGS };
-        updateUIWithSettings();
-        markCustomized();
-        sendSettingsToContent();
-        scheduleSave();
-    });
-
-    document.getElementById('audioResetBtn').addEventListener('click', () => {
-        // Keep the equalizer: it has its own reset on the EQ tab
-        const equalizer = currentSettings.audioSettings.equalizer;
-        currentSettings.audioSettings = { ...DEFAULT_AUDIO_SETTINGS, equalizer };
-        updateUIWithSettings();
-        markCustomized();
-        sendSettingsToContent();
-        scheduleSave();
-    });
-
-    const audioSliders = ['volume', 'bass', 'pan', 'reverbLevel', 'delayLevel'];
-    audioSliders.forEach(control => {
-        const slider = document.getElementById(control);
-        if (slider) {
-            slider.addEventListener('input', () => {
-                const value = parseInt(slider.value, 10);
-                updateSliderDisplay(control, value);
-                currentSettings.audioSettings[control] = value;
-                markCustomized();
-                sendSettingsToContent();
-                scheduleSave();
-            });
-        }
-    });
-
-    const audioCheckboxes = ['stereoReverse', 'reverb', 'delay'];
-    audioCheckboxes.forEach(control => {
-        const checkbox = document.getElementById(control);
-        if (checkbox) {
-            checkbox.addEventListener('change', () => {
-                currentSettings.audioSettings[control] = checkbox.checked;
-                markCustomized();
-                sendSettingsToContent();
-                scheduleSave();
-                toggleDependentControls();
-            });
-        }
-    });
-
-    // Double-click on a value chip resets that single control to its default
-    function resetSingleControl(id) {
-        if (videoControls.includes(id)) {
-            currentSettings.videoSettings[id] = DEFAULT_VIDEO_SETTINGS[id];
-            setSliderValue(id, DEFAULT_VIDEO_SETTINGS[id]);
-        } else if (id in DEFAULT_AUDIO_SETTINGS) {
-            currentSettings.audioSettings[id] = DEFAULT_AUDIO_SETTINGS[id];
-            setSliderValue(id, DEFAULT_AUDIO_SETTINGS[id]);
-        } else {
-            return;
-        }
-        markCustomized();
-        sendSettingsToContent();
-        scheduleSave();
     }
 
-    function applyValueChipTitles() {
-        const hint = i18n.getMessage('dblClickReset');
-        document.querySelectorAll('.value[id$="Value"]').forEach((chip) => {
-            chip.title = hint;
+    /* ---------------- Sliders ---------------- */
+
+    const LABELS = {
+        invert: 'invertColors', pan: 'stereoPan', width: 'stereoWidth', stereoReverse: 'reverseStereo',
+        levelerAmount: 'leveler', reverbLevel: 'reverb', delayLevel: 'echo'
+    };
+    const TIPS = {
+        speed: 'tooltipSpeed', preservePitch: 'tooltipPreservePitch', brightness: 'tooltipBrightness', contrast: 'tooltipContrast',
+        saturation: 'tooltipSaturation', gamma: 'tooltipGamma', sharpness: 'tooltipSharpness', temperature: 'tooltipTemperature',
+        hue: 'tooltipHue', grayscale: 'tooltipGrayscale', invert: 'tooltipInvert', sepia: 'tooltipSepia', blur: 'tooltipBlur',
+        vignette: 'tooltipVignette', opacity: 'tooltipOpacity', zoom: 'tooltipZoom', volume: 'tooltipVolume', bass: 'tooltipBass',
+        treble: 'tooltipTreble', pan: 'tooltipPan', width: 'tooltipWidth', stereoReverse: 'tooltipStereoReverse',
+        levelerAmount: 'tooltipLeveler', reverbLevel: 'tooltipReverb', delayLevel: 'tooltipDelay'
+    };
+
+    let numbers = new Intl.NumberFormat('en');  // 1.25 or 1,25: follows the language, see relocalize()
+    const number = (value) => numbers.format(value).replace('-', '−');
+    const signed = (value) => (value > 0 ? '+' : '') + number(value);
+    const FORMATS = {
+        speed: (v) => `${number(v / 100)}×`,
+        sharpness: signed,
+        temperature: signed,
+        hue: (v) => `${number(v)}°`,
+        blur: (v) => `${number(v)} px`,
+        bass: (v) => `${signed(v)} dB`,
+        treble: (v) => `${signed(v)} dB`,
+        pan: (v) => (v === 0 ? t('center') : `${t(v < 0 ? 'leftShort' : 'rightShort')} ${number(Math.abs(v))}`),
+        width: (v) => (v === 0 ? t('mono') : `${number(v)}%`)
+    };
+    const format = (id, value) => FORMATS[id]?.(value) ?? `${number(value)}%`;
+
+    function parseTyped(id, text) {
+        const match = /[-−+]?\d+(?:[.,]\d+)?/.exec(text);
+        if (!match) return null;
+        let value = Number(match[0].replace('−', '-').replace(',', '.'));
+        if (id === 'speed' && Math.abs(value) <= 10) value *= 100;                                       // "1.5" and "150" both work
+        if (id === 'pan' && value > 0 && text.trim().toLowerCase().startsWith(t('leftShort').toLowerCase())) value = -value;
+        const { min, max } = CONTROLS[id];
+        return Math.min(max, Math.max(min, value));
+    }
+
+    // Defaults inside the range sit exactly in the middle, so "untouched" looks
+    // the same on every slider and volume stays precise below 100%
+    const POSITIONS = 1000;
+    const isPivoted = ({ def, min, max }) => def > min && def < max;
+
+    function toPosition(value, control) {
+        const { def, min, max } = control;
+        if (!isPivoted(control)) return (value - min) / (max - min);
+        return value <= def ? (value - min) / (def - min) / 2 : 0.5 + (value - def) / (max - def) / 2;
+    }
+
+    function fromPosition(position, control) {
+        const { def, min, max } = control;
+        if (!isPivoted(control)) return min + position * (max - min);
+        if (Math.abs(position - 0.5) < 0.012) return def; // a light detent at the default
+        return position <= 0.5 ? min + position * 2 * (def - min) : def + (position - 0.5) * 2 * (max - def);
+    }
+
+    const rows = {};
+
+    function buildSlider(host) {
+        const { slider: id, toggle } = host.dataset;
+        const control = CONTROLS[id];
+        const labelled = { 'aria-labelledby': `${id}-label` };
+        const label = create('label', { for: toggle ?? id, id: `${id}-label`, 'data-i18n': LABELS[id] ?? id, 'data-tip': TIPS[id] });
+        const range = create('input', { type: 'range', id, min: 0, max: POSITIONS, step: 1, ...labelled });
+        const value = create('input', { type: 'text', class: 'value', inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false', ...labelled });
+        const last = toggle
+            ? create('input', { type: 'checkbox', role: 'switch', id: toggle, class: 'switch' })
+            : create('button', { type: 'button', class: 'row-reset', 'data-i18n-title': 'resetOne', 'data-i18n-aria-label': 'resetOne' }, icon('reset'));
+        host.classList.add('row');
+        host.append(label, range, value, last);
+        rows[id] = { host, label, range, value, last, toggle, control };
+
+        const change = (next) => {
+            if (toggle) state[groupOf(toggle)][toggle] = true; // moving the slider is a wish to hear it
+            set(id, next);
+        };
+        const resetRow = () => reset([id]);
+
+        range.addEventListener('input', () => change(snap(fromPosition(range.value / POSITIONS, control), control)));
+        range.addEventListener('dblclick', resetRow);
+        range.addEventListener('keydown', (event) => {
+            const current = valueOf(id);
+            const unit = control.coarse && current >= control.def ? control.coarse : control.step;
+            const next = {
+                ArrowRight: current + unit, ArrowUp: current + unit, ArrowLeft: current - unit, ArrowDown: current - unit,
+                PageUp: current + unit * 10, PageDown: current - unit * 10, Home: control.min, End: control.max
+            }[event.key];
+            if (next === undefined) return;
+            event.preventDefault();
+            change(snap(next, control));
+        });
+
+        // While the user is typing, render() must not touch the text
+        const finish = (accept) => {
+            const typed = value.dataset.typing && accept ? parseTyped(id, value.value) : null;
+            delete value.dataset.typing;
+            if (typed === null) renderSlider(id);
+            else change(typed);
+        };
+        value.addEventListener('focus', () => value.select());
+        value.addEventListener('input', () => { value.dataset.typing = 'true'; });
+        value.addEventListener('blur', () => finish(true));
+        value.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') finish(true);
+            if (event.key === 'Escape' && value.dataset.typing) {
+                event.preventDefault(); // otherwise the popup closes
+                finish(false);
+            }
+        });
+
+        if (toggle) last.addEventListener('change', () => set(toggle, last.checked));
+        else last.addEventListener('click', resetRow);
+    }
+
+    function renderSlider(id) {
+        const { host, range, value, last, toggle, control } = rows[id];
+        const current = valueOf(id);
+        const position = toPosition(current, control);
+        const origin = toPosition(control.def, control);
+        const text = format(id, current);
+
+        range.value = Math.round(position * POSITIONS);
+        range.setAttribute('aria-valuetext', text);
+        range.style.setProperty('--from', Math.min(origin, position));
+        range.style.setProperty('--to', Math.max(origin, position));
+        if (!value.dataset.typing) value.value = text;
+
+        host.classList.toggle('changed', isChanged(id));
+        if (toggle) {
+            last.checked = valueOf(toggle);
+            host.classList.toggle('off', !last.checked);
+        }
+    }
+
+    function buildSwitch(host) {
+        const key = host.dataset.switch;
+        const input = create('input', { type: 'checkbox', role: 'switch', id: key, class: 'switch' });
+        host.classList.add('row', 'switch-row');
+        host.append(create('label', { for: key, 'data-i18n': LABELS[key] ?? key, 'data-tip': TIPS[key] }), input);
+        input.addEventListener('change', () => set(key, input.checked));
+        rows[key] = { input };
+    }
+
+    document.querySelectorAll('[data-slider]').forEach(buildSlider);
+    document.querySelectorAll('[data-switch]').forEach(buildSwitch);
+
+    for (const button of document.querySelectorAll('[data-reset]')) {
+        button.addEventListener('click', () => {
+            const keys = button.dataset.reset.split(' ');
+            withUndo(t('groupResetDone'), () => reset(keys));
         });
     }
 
-    document.querySelectorAll('.value[id$="Value"]').forEach((chip) => {
-        const id = chip.id.slice(0, -'Value'.length);
-        chip.addEventListener('dblclick', () => resetSingleControl(id));
+    const speedChips = [50, 100, 125, 150, 200].map((speed) => {
+        const chip = create('button', { type: 'button', class: 'chip' }); // labelled by relocalize()
+        chip.addEventListener('click', () => set('speed', speed));
+        $('speedChips').append(chip);
+        return [speed, chip];
     });
 
-    function scheduleSave() {
-        clearTimeout(saveTimeout);
-        saveTimeout = setTimeout(() => {
-            chrome.storage.sync.set({
-                videoSettings: currentSettings.videoSettings,
-                audioSettings: currentSettings.audioSettings,
-                lastPreset: activePresetName || ''
-            });
-        }, 500);
+    for (const key of ['flipH', 'flipV']) $(key).addEventListener('click', () => set(key, !valueOf(key)));
+    $('rotate').addEventListener('click', () => set('rotate', (valueOf('rotate') + 90) % 360));
+
+    /* ---------------- Equalizer ---------------- */
+
+    const EQ_PLOT = { top: 24, bottom: 26 };  // room for the gain and frequency labels
+    const eqBox = $('eq');
+    const eqCanvas = $('eqCanvas');
+    let spectrum = [];
+
+    const eqBands = EQ_FREQUENCIES.map((frequency, index) => {
+        const name = frequency < 1000 ? String(frequency) : `${frequency / 1000}k`;
+        const gain = create('span', { class: 'eq-gain' });
+        const band = create('div', {
+            class: 'eq-band', role: 'slider', tabindex: 0, 'aria-orientation': 'vertical',
+            'aria-valuemin': -EQ_LIMIT, 'aria-valuemax': EQ_LIMIT, 'aria-label': `${name} Hz`
+        }, gain, create('span', { class: 'eq-dot' }), create('span', { class: 'eq-name' }, name));
+        band.addEventListener('keydown', (event) => {
+            const current = state.audioSettings.equalizer[index];
+            const next = {
+                ArrowUp: current + 0.5, ArrowDown: current - 0.5, PageUp: current + 3, PageDown: current - 3,
+                Home: EQ_LIMIT, End: -EQ_LIMIT, Delete: 0
+            }[event.key];
+            if (next === undefined) return;
+            event.preventDefault();
+            setBand(index, next);
+        });
+        $('eqHandles').append(band);
+        return { band, gain };
+    });
+
+    function setBand(index, gain) {
+        const equalizer = [...state.audioSettings.equalizer];
+        equalizer[index] = Math.min(EQ_LIMIT, Math.max(-EQ_LIMIT, Math.round(gain * 2) / 2));
+        set('equalizer', equalizer);
     }
 
-    function sendSettingsToContent() {
-        chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-            if (tabs[0]?.id) {
-                chrome.tabs.sendMessage(tabs[0].id, {
-                    action: "applySettings",
-                    settings: currentSettings
-                }, () => {
-                    void chrome.runtime.lastError; // tab may have no content script
-                });
-            }
+    const plotHeight = () => eqBox.clientHeight - EQ_PLOT.top - EQ_PLOT.bottom;
+    const bandAt = (event) => {
+        const box = eqBox.getBoundingClientRect();
+        return Math.min(eqBands.length - 1, Math.max(0, Math.floor((event.clientX - box.left) / box.width * eqBands.length)));
+    };
+
+    let dragged = -1;
+    const dragTo = (event) => {
+        const y = event.clientY - eqBox.getBoundingClientRect().top - EQ_PLOT.top;
+        setBand(dragged, EQ_LIMIT - y / plotHeight() * 2 * EQ_LIMIT);
+    };
+    eqBox.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0) return;
+        dragged = bandAt(event);
+        eqBox.setPointerCapture(event.pointerId);
+        eqBands[dragged].band.focus({ focusVisible: false });
+        event.preventDefault();
+        dragTo(event);
+    });
+    eqBox.addEventListener('pointermove', (event) => { if (dragged >= 0) dragTo(event); });
+    for (const type of ['pointerup', 'pointercancel']) eqBox.addEventListener(type, () => { dragged = -1; });
+    eqBox.addEventListener('dblclick', (event) => setBand(bandAt(event), 0));
+
+    const eqChips = Object.entries(EQ_PRESETS).map(([id, gains]) => {
+        const chip = create('button', { type: 'button', class: 'chip', 'data-i18n': `eq${id[0].toUpperCase()}${id.slice(1)}` });
+        chip.addEventListener('click', () => set('equalizer', [...gains]));
+        $('eqChips').append(chip);
+        return [gains, chip];
+    });
+
+    function renderEqualizer() {
+        const height = plotHeight();
+        state.audioSettings.equalizer.forEach((value, index) => {
+            const { band, gain } = eqBands[index];
+            band.style.setProperty('--y', `${EQ_PLOT.top + (1 - (value + EQ_LIMIT) / (2 * EQ_LIMIT)) * height}px`);
+            band.setAttribute('aria-valuenow', value);
+            band.setAttribute('aria-valuetext', `${signed(value)} dB`);
+            gain.textContent = signed(value);
+            band.classList.toggle('changed', value !== 0);
         });
+        for (const [gains, chip] of eqChips) chip.setAttribute('aria-pressed', same(gains, state.audioSettings.equalizer));
+        drawEqualizer();
+    }
+
+    function drawEqualizer() {
+        const { clientWidth: width, clientHeight: height } = eqBox;
+        if (!width) return; // the tab is hidden
+        const ratio = window.devicePixelRatio || 1;
+        if (eqCanvas.width !== Math.round(width * ratio) || eqCanvas.height !== Math.round(height * ratio)) {
+            eqCanvas.width = Math.round(width * ratio);
+            eqCanvas.height = Math.round(height * ratio);
+        }
+        const draw = eqCanvas.getContext('2d');
+        draw.setTransform(ratio, 0, 0, ratio, 0, 0);
+        draw.clearRect(0, 0, width, height);
+
+        const styles = getComputedStyle(eqBox);
+        const accent = styles.getPropertyValue('--accent');
+        const top = EQ_PLOT.top;
+        const plot = plotHeight();
+        const yOf = (gain) => top + (1 - (gain + EQ_LIMIT) / (2 * EQ_LIMIT)) * plot;
+
+        draw.strokeStyle = styles.getPropertyValue('--line');
+        for (const gain of [-12, -6, 0, 6, 12]) {
+            draw.lineWidth = gain === 0 ? 1.5 : 1;
+            draw.globalAlpha = gain === 0 ? 1 : 0.55;
+            draw.beginPath();
+            draw.moveTo(0, Math.round(yOf(gain)) + 0.5);
+            draw.lineTo(width, Math.round(yOf(gain)) + 0.5);
+            draw.stroke();
+        }
+
+        draw.fillStyle = accent;
+        draw.globalAlpha = 0.24;
+        const slot = width / spectrum.length;
+        spectrum.forEach((level, i) => {
+            const bar = level / 255 * plot;
+            draw.fillRect(i * slot + 0.75, top + plot - bar, slot - 1.5, bar);
+        });
+
+        // Smooth line through the points, flat at both ends
+        const column = width / eqBands.length;
+        const points = state.audioSettings.equalizer.map((gain, i) => [column * (i + 0.5), yOf(gain)]);
+        const trace = () => {
+            draw.beginPath();
+            draw.moveTo(0, points[0][1]);
+            draw.lineTo(...points[0]);
+            for (let i = 1; i < points.length; i++) {
+                const middle = (points[i - 1][0] + points[i][0]) / 2;
+                draw.bezierCurveTo(middle, points[i - 1][1], middle, points[i][1], ...points[i]);
+            }
+            draw.lineTo(width, points.at(-1)[1]);
+        };
+        trace();
+        draw.lineTo(width, yOf(0));
+        draw.lineTo(0, yOf(0));
+        draw.globalAlpha = 0.14;
+        draw.fill();
+        trace();
+        draw.globalAlpha = 1;
+        draw.strokeStyle = accent;
+        draw.lineWidth = 2;
+        draw.stroke();
     }
 
     /* ---------------- Presets ---------------- */
 
-    const BUILT_IN_PRESET_DEFS = [
-        { id: 'default', nameKey: 'presetDefault' },
-        { id: 'cinematic', nameKey: 'presetCinematic' },
-        { id: 'vintage', nameKey: 'presetVintage' },
-        { id: 'night', nameKey: 'presetNight' },
-        { id: 'bassBoost', nameKey: 'presetBassBoost' },
-        { id: 'voiceClarity', nameKey: 'presetVoiceClarity' },
-        { id: 'warm', nameKey: 'presetWarm' },
-        { id: 'cool', nameKey: 'presetCool' },
-        { id: 'highContrast', nameKey: 'presetHighContrast' }
-    ];
-    const BUILT_IN_PRESET_IDS = BUILT_IN_PRESET_DEFS.map((def) => def.id);
-    let activePresetName = null;
+    const presetName = (id) => t(`preset${id[0].toUpperCase()}${id.slice(1)}`);
+    const presetDescription = (id) => t(`presetDescription${id[0].toUpperCase()}${id.slice(1)}`);
+    const activeCustomPreset = () => customPresets.find((preset) => preset.id === state.lastPreset);
+    const matches = ({ video, audio }) => same(video, state.videoSettings) && same(audio, state.audioSettings);
 
-    function getBuiltInPresets() {
-        return {
-            cinematic: {
-                videoSettings: {
-                    brightness: 90, contrast: 120, saturation: 90,
-                    sharpness: 10, hue: 0, grayscale: 0,
-                    invert: 0, sepia: 0, blur: 0,
-                    opacity: 100, vignette: 15, temperature: 0
-                },
-                audioSettings: {
-                    volume: 100, bass: 5, pan: 0,
-                    reverb: false, reverbLevel: 30,
-                    delay: false, delayLevel: 30,
-                    stereoReverse: false,
-                    equalizer: [0, 0, 0, -2, -3, -2, 0, 2, 0, 0]
-                }
-            },
-            vintage: {
-                videoSettings: {
-                    brightness: 95, contrast: 110, saturation: 85,
-                    sharpness: -5, hue: 0, grayscale: 0,
-                    invert: 0, sepia: 40, blur: 1,
-                    opacity: 100, vignette: 25, temperature: 10
-                },
-                audioSettings: {
-                    volume: 100, bass: 2, pan: 0,
-                    reverb: true, reverbLevel: 25,
-                    delay: false, delayLevel: 30,
-                    stereoReverse: false,
-                    equalizer: [0, 0, -3, -4, 2, 3, 0, -2, -4, -6]
-                }
-            },
-            night: {
-                videoSettings: {
-                    brightness: 70, contrast: 90, saturation: 80,
-                    sharpness: 5, hue: -10, grayscale: 0,
-                    invert: 0, sepia: 0, blur: 0,
-                    opacity: 100, vignette: 10, temperature: -15
-                },
-                audioSettings: {
-                    volume: 80, bass: -2, pan: 0,
-                    reverb: false, reverbLevel: 30,
-                    delay: false, delayLevel: 30,
-                    stereoReverse: false,
-                    equalizer: [0, 0, 0, 0, -3, -3, -2, 0, 0, 0]
-                }
-            },
-            bassBoost: {
-                videoSettings: { ...DEFAULT_VIDEO_SETTINGS },
-                audioSettings: {
-                    volume: 100, bass: 12, pan: 0,
-                    reverb: false, reverbLevel: 30,
-                    delay: false, delayLevel: 30,
-                    stereoReverse: false,
-                    equalizer: [10, 8, 6, 4, 2, 0, 0, 0, 0, 0]
-                }
-            },
-            voiceClarity: {
-                videoSettings: { ...DEFAULT_VIDEO_SETTINGS, sharpness: 5 },
-                audioSettings: {
-                    volume: 100, bass: -5, pan: 0,
-                    reverb: false, reverbLevel: 30,
-                    delay: false, delayLevel: 30,
-                    stereoReverse: false,
-                    equalizer: [-4, -4, -2, 0, 4, 6, 4, 0, -2, -3]
-                }
-            },
-            warm: {
-                videoSettings: {
-                    brightness: 105, contrast: 105, saturation: 110,
-                    sharpness: 0, hue: 10, grayscale: 0,
-                    invert: 0, sepia: 15, blur: 0,
-                    opacity: 100, vignette: 5, temperature: 20
-                },
-                audioSettings: {
-                    volume: 100, bass: 3, pan: 0,
-                    reverb: false, reverbLevel: 30,
-                    delay: false, delayLevel: 30,
-                    stereoReverse: false,
-                    equalizer: [2, 2, 1, 0, 0, 0, -1, -2, -2, -2]
-                }
-            },
-            cool: {
-                videoSettings: {
-                    brightness: 100, contrast: 105, saturation: 95,
-                    sharpness: 5, hue: -15, grayscale: 0,
-                    invert: 0, sepia: 0, blur: 0,
-                    opacity: 100, vignette: 0, temperature: -20
-                },
-                audioSettings: {
-                    volume: 100, bass: 0, pan: 0,
-                    reverb: false, reverbLevel: 30,
-                    delay: false, delayLevel: 30,
-                    stereoReverse: false,
-                    equalizer: [0, 0, 0, 0, 0, 2, 3, 3, 2, 2]
-                }
-            },
-            highContrast: {
-                videoSettings: {
-                    brightness: 100, contrast: 150, saturation: 120,
-                    sharpness: 15, hue: 0, grayscale: 0,
-                    invert: 0, sepia: 0, blur: 0,
-                    opacity: 100, vignette: 20, temperature: 0
-                },
-                audioSettings: { ...DEFAULT_AUDIO_SETTINGS }
-            }
-        };
-    }
+    // A sketch of what the preset does to the sound: the shelves lift or lower
+    // their end of the equalizer
+    const BASS_SHARE = [1, 0.95, 0.8, 0.35, 0.1, 0, 0, 0, 0, 0];
+    const TREBLE_SHARE = [0, 0, 0, 0, 0, 0, 0.1, 0.5, 0.9, 1];
+    const toneCurve = ({ equalizer, bass, treble }) => equalizer.map((gain, i) =>
+        Math.min(EQ_LIMIT, Math.max(-EQ_LIMIT, gain + bass * BASS_SHARE[i] + treble * TREBLE_SHARE[i])));
 
-    function renderPresetGrid() {
-        chrome.storage.sync.get(['customPresets', 'lastPreset'], (data) => {
-            const grid = document.getElementById('presetGrid');
-            grid.textContent = '';
-            activePresetName = data.lastPreset || null;
+    let cards = [];
 
-            BUILT_IN_PRESET_DEFS.forEach((def) => {
-                grid.appendChild(makePresetChip(def.id, i18n.getMessage(def.nameKey), false));
-            });
-            Object.keys(data.customPresets || {}).forEach((name) => {
-                grid.appendChild(makePresetChip(name, name, true));
-            });
-
-            highlightActiveChip();
-            updatePresetDescription(activePresetName);
-        });
-    }
-
-    function makePresetChip(name, label, isCustom) {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'preset-chip' + (isCustom ? ' custom' : '');
-        chip.dataset.preset = name;
-        chip.title = label;
-
-        const text = document.createElement('span');
-        text.textContent = label;
-        chip.appendChild(text);
-
-        chip.addEventListener('click', () => applyPresetByName(name));
-
-        if (isCustom) {
-            const del = document.createElement('span');
-            del.className = 'chip-delete';
-            del.textContent = '×';
-            del.title = i18n.getMessage('deletePreset');
-            del.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (del.classList.contains('arm')) {
-                    deleteCustomPreset(name);
-                } else {
-                    del.classList.add('arm');
-                    setTimeout(() => del.classList.remove('arm'), 2500);
-                }
-            });
-            chip.appendChild(del);
+    function buildCard(id, name, preset) {
+        const scene = create('span', { class: 'scene' });
+        const prefix = `card-${cards.length}`;
+        scene.style.filter = VAMVideo.buildFilter({ ...preset.video, blur: preset.video.blur / 3, opacity: 100 }, prefix);
+        const thumb = create('span', { class: 'thumb' }, scene);
+        if (VAMVideo.needsSvg(preset.video)) {
+            const defs = VAMVideo.createDefs(prefix);
+            defs.update(preset.video);
+            thumb.append(defs.svg);
         }
 
-        return chip;
-    }
-
-    function highlightActiveChip() {
-        document.querySelectorAll('.preset-chip').forEach((chip) => {
-            chip.classList.toggle('active', chip.dataset.preset === activePresetName);
-        });
-    }
-
-    function applyPresetByName(presetName) {
-        if (presetName === 'default') {
-            doResetSettings();
-            return;
+        // Makes sound-only presets recognisable as well
+        const tone = toneCurve(preset.audio);
+        if (tone.some((gain) => gain !== 0)) {
+            const curve = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+            curve.setAttribute('viewBox', '0 0 90 24');
+            curve.setAttribute('preserveAspectRatio', 'none');
+            curve.setAttribute('class', 'curve');
+            line.setAttribute('points', tone.map((gain, i) => `${i * 10},${12 - gain * 0.85}`).join(' '));
+            curve.append(line);
+            thumb.append(curve);
         }
+        if (preset.video.speed !== 100) thumb.append(create('span', { class: 'thumb-speed' }, format('speed', preset.video.speed)));
 
-        chrome.storage.sync.get(['customPresets'], (data) => {
-            const customPresets = data.customPresets || {};
-            const allPresets = { ...getBuiltInPresets(), ...customPresets };
-            if (!allPresets[presetName]) return;
+        const card = create('button', { type: 'button', class: 'preset', title: name }, thumb, create('span', { class: 'preset-name' }, name));
+        card.addEventListener('click', () => {
+            withUndo(t('presetApplied', name), () => {
+                Object.assign(state, {
+                    videoSettings: structuredClone(preset.video),
+                    audioSettings: structuredClone(preset.audio),
+                    lastPreset: id,
+                    enabled: true
+                });
+            });
+        });
+        cards.push({ id, card, preset });
+        return card;
+    }
 
-            currentSettings = {
-                videoSettings: { ...DEFAULT_VIDEO_SETTINGS, ...allPresets[presetName].videoSettings },
-                audioSettings: { ...DEFAULT_AUDIO_SETTINGS, ...allPresets[presetName].audioSettings },
-                enabled: true
+    function buildPresets() {
+        cards = [];
+        $('builtInGrid').replaceChildren(...Object.entries(BUILT_IN_PRESETS)
+            .map(([id, preset]) => buildCard(id, presetName(id), unpackPreset(preset))));
+        $('customGrid').replaceChildren(...customPresets.map((preset) => buildCard(preset.id, preset.name, preset)));
+        $('customPresets').hidden = !customPresets.length;
+        renderPresets();
+    }
+
+    async function reloadPresets() {
+        customPresets = await listCustomPresets();
+        buildPresets();
+    }
+
+    function renderPresets() {
+        const exact = cards.find(({ id, preset }) => id === state.lastPreset && matches(preset)) ?? cards.find(({ preset }) => matches(preset));
+        const custom = activeCustomPreset();
+        const modified = !!custom && !matches(custom);
+        for (const { id, card } of cards) {
+            card.setAttribute('aria-pressed', id === exact?.id);
+            card.classList.toggle('modified', modified && id === custom.id);
+        }
+        $('presetText').textContent = modified ? t('presetModified', custom.name)
+            : exact ? (exact.id in BUILT_IN_PRESETS ? presetDescription(exact.id) : exact.preset.name)
+                : t('presetNone');
+        $('updatePreset').hidden = !modified;
+        $('deletePreset').hidden = !custom;
+        const pasted = !!decodePreset($('presetName').value);
+        $('savePreset').textContent = t(pasted ? 'addPreset' : 'savePreset');
+    }
+
+    $('presetName').addEventListener('input', renderPresets);
+
+    $('saveForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const input = $('presetName');
+        const shared = decodePreset(input.value);
+        const name = shared ? (shared.name || t('sharedPreset')) : cleanPresetName(input.value);
+        if (!shared && /^\s*VAM\d/.test(input.value)) return toast.show(t('codeInvalid'), { error: true });
+        if (!name) return input.focus();
+
+        // An imported preset must not silently replace one of the user's own
+        const taken = (candidate) => customPresets.some((preset) => preset.name === candidate);
+        let unique = name;
+        for (let i = 2; shared && taken(unique); i++) unique = `${cleanPresetName(name).slice(0, 34)} (${i})`;
+
+        const { video, audio } = shared ?? { video: state.videoSettings, audio: state.audioSettings };
+        const replaced = customPresets.find((preset) => preset.name === unique);
+        let id;
+        if (!await guarded(async () => { id = await saveCustomPreset(unique, video, audio); })) return;
+        Object.assign(state, { videoSettings: structuredClone(video), audioSettings: structuredClone(audio), lastPreset: id });
+        input.value = '';
+        await reloadPresets();
+        changed();
+        toast.show(t('presetSaved', unique), { action: replaced && { label: t('undo'), run: () => restorePreset(replaced) } });
+    });
+
+    async function restorePreset({ name, video, audio, created }) {
+        await guarded(() => saveCustomPreset(name, video, audio, created));
+        await reloadPresets();
+    }
+
+    $('updatePreset').addEventListener('click', async () => {
+        const preset = activeCustomPreset();
+        if (!await guarded(() => saveCustomPreset(preset.name, state.videoSettings, state.audioSettings, preset.created))) return;
+        await reloadPresets();
+        toast.show(t('presetSaved', preset.name), { action: { label: t('undo'), run: () => restorePreset(preset) } });
+    });
+
+    $('deletePreset').addEventListener('click', async () => {
+        const preset = activeCustomPreset();
+        if (!await guarded(() => chrome.storage.sync.remove(preset.id))) return;
+        await reloadPresets();
+        toast.show(t('presetDeleted', preset.name), { action: { label: t('undo'), run: () => restorePreset(preset) } });
+    });
+
+    $('sharePreset').addEventListener('click', async () => {
+        const active = cards.find(({ card }) => card.getAttribute('aria-pressed') === 'true');
+        const name = active ? (active.id in BUILT_IN_PRESETS ? presetName(active.id) : active.preset.name) : activeCustomPreset()?.name ?? '';
+        try {
+            await navigator.clipboard.writeText(encodePreset(name, state.videoSettings, state.audioSettings));
+            toast.show(t('codeCopied'));
+        } catch {
+            toast.show(t('copyFailed'), { error: true });
+        }
+    });
+
+    /* ---------------- Active tab ---------------- */
+
+    let tab = null;
+    let port = null;
+    let meterPort = null;
+    let reachable = null;     // null while the page has not answered yet
+    let captured = false;     // the whole tab is processed by the offscreen document
+    const frames = new Map(); // frame token -> status
+
+    function sendState(next) {
+        const message = pick(next, ENGINE_KEYS);
+        port?.postMessage({ type: 'preview', state: message });
+        if (captured) chrome.runtime.sendMessage({ type: 'vam:offscreen', action: 'state', state: message }).catch(() => {});
+    }
+
+    async function connect() {
+        [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        if (!tab) return;
+        const { capturedTabs = [] } = await chrome.storage.session.get('capturedTabs');
+        captured = capturedTabs.includes(tab.id);
+        frames.clear();
+        port = chrome.tabs.connect(tab.id, { name: 'vam:panel' });
+        port.onMessage.addListener(onPageMessage);
+        port.onDisconnect.addListener(() => {
+            void chrome.runtime.lastError; // "Receiving end does not exist" on pages closed to extensions
+            port = null;
+            reachable = tab.status === 'loading' ? null : false;
+            frames.clear();
+            renderStatus();
+        });
+        updateMeter();
+        renderStatus();
+    }
+
+    chrome.tabs.onUpdated.addListener((tabId, info, updated) => {
+        if (tabId !== tab?.id || !info.status) return;
+        tab = updated;
+        if (info.status === 'complete' && !port) connect();
+        else if (!port) {
+            reachable = null;
+            renderStatus();
+        }
+    });
+
+    function onPageMessage(message) {
+        if (message.type === 'status') {
+            reachable = true;
+            frames.set(message.frame, message);
+            renderStatus();
+        } else if (message.type === 'spectrum') {
+            onSpectrum(message);
+        } else if (message.type === 'screenshot') {
+            if (message.error) return toast.show(t('screenshotBlocked'), { error: true });
+            const name = message.title.replace(/[\\/:*?"<>|\s]+/g, ' ').trim().slice(0, 80) || 'frame';
+            create('a', { href: message.data, download: `${name}.png` }).click();
+            toast.show(t('screenshotSaved'));
+        }
+    }
+
+    const sum = (key) => [...frames.values()].reduce((total, frame) => total + frame[key], 0);
+    const mainFrame = () => [...frames.values()].reduce((best, frame) => (frame.score > (best?.score ?? 0) ? frame : best), null);
+
+    function describePage() {
+        const audioWanted = state.enabled && !isAudioNeutral(state.audioSettings);
+        const blocked = [...frames.values()].some((frame) => Object.keys(frame.problems).length);
+        const silent = [...frames.values()].some((frame) => frame.problems.silent);
+        if (!state.enabled) return { kind: 'off', text: t('disabled'), action: [t('turnOn'), () => { state.enabled = true; changed(); }] };
+        if (reachable === false) {
+            const reloadable = /^https?:/.test(tab?.url ?? '') && !/^https:\/\/(chromewebstore\.google\.com|chrome\.google\.com\/webstore|microsoftedge\.microsoft\.com\/addons)/.test(tab.url);
+            return reloadable
+                ? { kind: 'warn', text: t('statusReload'), action: [t('reload'), () => chrome.tabs.reload(tab.id)] }
+                : { kind: 'off', text: t('statusRestricted') };
+        }
+        if (reachable === null) return { kind: 'idle', text: '' };
+        if (captured) return { kind: 'on', text: t('statusCaptured'), action: [t('stop'), () => setCapture(false)] };
+        const counts = [sum('videos'), sum('audios')];
+        if (silent || (audioWanted && blocked)) {
+            return {
+                kind: 'warn', text: t('statusBlocked'), action: [t('captureTab'), async () => {
+                    await setCapture(true);
+                    if (silent && captured) chrome.tabs.reload(tab.id); // the player gets its sound back
+                }]
             };
-            activePresetName = presetName;
-
-            updateUIWithSettings();
-            highlightActiveChip();
-            updatePresetDescription(presetName);
-            sendSettingsToContent();
-
-            chrome.storage.sync.set({
-                videoSettings: currentSettings.videoSettings,
-                audioSettings: currentSettings.audioSettings,
-                lastPreset: presetName
-            });
-        });
-    }
-
-    function confirmSavePreset() {
-        const input = document.getElementById('presetNameInput');
-        const presetName = input.value.trim();
-        if (!presetName) {
-            input.focus();
-            return;
         }
-
-        chrome.storage.sync.get(['customPresets'], (data) => {
-            const customPresets = data.customPresets || {};
-            customPresets[presetName] = {
-                videoSettings: { ...currentSettings.videoSettings },
-                audioSettings: { ...currentSettings.audioSettings }
-            };
-
-            chrome.storage.sync.set({ customPresets, lastPreset: presetName }, () => {
-                input.value = '';
-                renderPresetGrid();
-                showToast(i18n.getMessage('presetSaved', [presetName]));
-            });
-        });
+        if (audioWanted && [...frames.values()].some((frame) => frame.suspended)) return { kind: 'warn', text: t('statusGesture') };
+        if (!counts[0] && !counts[1]) return { kind: 'idle', text: t('statusEmpty') };
+        return { kind: 'on', text: t('statusFound', counts) };
     }
 
-    function deleteCustomPreset(presetName) {
-        if (BUILT_IN_PRESET_IDS.includes(presetName)) return;
+    let statusAction = null;
+    $('statusAction').addEventListener('click', () => statusAction?.());
 
-        chrome.storage.sync.get(['customPresets'], (data) => {
-            const customPresets = data.customPresets || {};
-            if (!customPresets[presetName]) return;
+    function renderStatus() {
+        const { kind, text, action } = describePage();
+        $('status').dataset.kind = kind;
+        $('statusText').textContent = text;
+        $('statusText').title = text;
+        $('statusAction').hidden = !action;
+        if (action) [$('statusAction').textContent, statusAction] = action;
+        const hasVideo = reachable && !!mainFrame()?.score;
+        $('pip').hidden = !hasVideo;
+        $('screenshot').hidden = !hasVideo;
+    }
 
-            delete customPresets[presetName];
-            const update = { customPresets };
-            if (activePresetName === presetName) {
-                activePresetName = null;
-                update.lastPreset = '';
+    async function setCapture(on) {
+        try {
+            if (on) {
+                const streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tab.id });
+                captured = await chrome.runtime.sendMessage({ type: 'vam:capture-start', tabId: tab.id, streamId });
+                toast.show(t(captured ? 'captureStarted' : 'captureFailed'), { error: !captured });
+            } else {
+                await chrome.runtime.sendMessage({ type: 'vam:capture-stop', tabId: tab.id });
+                captured = false;
             }
-            chrome.storage.sync.set(update, () => renderPresetGrid());
-        });
-    }
-
-    function updatePresetDescription(presetName) {
-        const descriptionKeys = {
-            default: 'presetDescriptionDefault',
-            cinematic: 'presetDescriptionCinematic',
-            vintage: 'presetDescriptionVintage',
-            night: 'presetDescriptionNight',
-            bassBoost: 'presetDescriptionBassBoost',
-            voiceClarity: 'presetDescriptionVoiceClarity',
-            warm: 'presetDescriptionWarm',
-            cool: 'presetDescriptionCool',
-            highContrast: 'presetDescriptionHighContrast'
-        };
-
-        let key;
-        if (!presetName) {
-            key = 'selectPresetMessage';
-        } else {
-            key = descriptionKeys[presetName] || 'presetDescriptionCustom';
+        } catch {
+            toast.show(t('captureFailed'), { error: true });
         }
-        document.getElementById('presetDescription').textContent = i18n.getMessage(key);
+        updateMeter();
+        renderStatus();
     }
 
-    /* ---------------- Import / export ---------------- */
+    $('pip').addEventListener('click', async () => {
+        // The click only counts for the page when it arrives through chrome.scripting
+        const results = await chrome.scripting.executeScript({
+            target: { tabId: tab.id, allFrames: true },
+            func: (frame) => globalThis.__vamTogglePip?.(frame) ?? null,
+            args: [mainFrame().frame]
+        }).catch(() => []);
+        if (!results.some(({ result }) => result === true)) toast.show(t('pipFailed'), { error: true });
+    });
 
-    function exportSettings() {
-        chrome.storage.sync.get(['videoSettings', 'audioSettings', 'customPresets'], (data) => {
-            const settingsStr = JSON.stringify(data, null, 2);
-            const blob = new Blob([settingsStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
+    $('screenshot').addEventListener('click', () => port?.postMessage({ type: 'screenshot', frame: mainFrame().frame }));
 
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'video_audio_manager_settings.json';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+    /* ---------------- Live spectrum ---------------- */
+
+    let metering = false;
+
+    function onSpectrum({ bands, limiting }) {
+        spectrum = bands.map((level, i) => Math.max(level, (spectrum[i] ?? 0) * 0.86));
+        $('limiter').classList.toggle('active', limiting);
+    }
+
+    function updateMeter() {
+        const wanted = currentTab === 'equalizer';
+        if (wanted) port?.postMessage({ type: 'meter', on: true });
+        else if (metering) port?.postMessage({ type: 'meter', on: false });
+        meterPort?.disconnect();
+        meterPort = null;
+        if (wanted && captured) {
+            meterPort = chrome.runtime.connect({ name: `vam:meter:${tab.id}` });
+            meterPort.onMessage.addListener(onSpectrum);
+            meterPort.onDisconnect.addListener(() => { meterPort = null; });
+        }
+        if (wanted && !metering) requestAnimationFrame(meterLoop);
+        metering = wanted;
+    }
+
+    let lastTick = 0;
+    function meterLoop(now) {
+        if (!metering) return;
+        if (now - lastTick > 33) {
+            lastTick = now;
+            (meterPort ?? port)?.postMessage({ type: 'tick' });
+            drawEqualizer();
+            spectrum = spectrum.map((level) => level * 0.94); // falls back when nothing plays
+        }
+        requestAnimationFrame(meterLoop);
+    }
+
+    /* ---------------- Tabs ---------------- */
+
+    const TABS = ['video', 'audio', 'equalizer', 'presets'];
+    const TAB_KEYS = {
+        video: [...Object.keys(VIDEO_CONTROLS), ...Object.keys(VIDEO_FLAGS)],
+        audio: ['volume', 'bass', 'treble', 'pan', 'width', 'stereoReverse', 'leveler', 'reverb', 'delay'],
+        equalizer: ['equalizer']
+    };
+    let currentTab = TABS.includes(localStorage.getItem('tab')) ? localStorage.getItem('tab') : 'video';
+
+    function showTab(name) {
+        currentTab = name;
+        localStorage.setItem('tab', name);
+        document.body.dataset.tab = name;
+        for (const id of TABS) {
+            const selected = id === name;
+            $(`tab-${id}`).setAttribute('aria-selected', selected);
+            $(`tab-${id}`).tabIndex = selected ? 0 : -1;
+            $(`panel-${id}`).hidden = !selected;
+        }
+        document.querySelector('main').scrollTop = 0;
+        updateMeter();
+        renderEqualizer();
+    }
+
+    for (const id of TABS) {
+        $(`tab-${id}`).addEventListener('click', () => showTab(id));
+        $(`tab-${id}`).addEventListener('keydown', (event) => {
+            const shift = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+            if (!shift) return;
+            const next = TABS[(TABS.indexOf(id) + shift + TABS.length) % TABS.length];
+            showTab(next);
+            $(`tab-${next}`).focus();
         });
     }
 
-    function importSettings(e) {
-        const file = e.target.files[0];
-        if (!file) return;
+    /* ---------------- Rendering ---------------- */
 
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            try {
-                const settings = JSON.parse(event.target.result);
+    function render() {
+        $('enabled').checked = state.enabled;
+        document.body.classList.toggle('disabled', !state.enabled);
 
-                if (settings.videoSettings || settings.audioSettings || settings.customPresets) {
-                    chrome.storage.sync.set(settings, () => {
-                        loadSettings();
-                        renderPresetGrid();
-                        showToast(i18n.getMessage('settingsImported'));
-                    });
-                } else {
-                    showToast(i18n.getMessage('invalidFileFormat'), true);
-                }
-            } catch (err) {
-                showToast(i18n.getMessage('errorParsingFile', [err.message]), true);
-            }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
+        for (const id of Object.keys(rows)) {
+            if (rows[id].input) rows[id].input.checked = valueOf(id);
+            else renderSlider(id);
+        }
+        for (const [speed, chip] of speedChips) chip.setAttribute('aria-pressed', valueOf('speed') === speed);
+        for (const key of ['flipH', 'flipV']) $(key).setAttribute('aria-pressed', valueOf(key));
+        $('rotate').setAttribute('aria-pressed', valueOf('rotate') !== 0);
+        $('rotateValue').textContent = `${valueOf('rotate')}°`;
+
+        for (const button of document.querySelectorAll('[data-reset]')) {
+            button.classList.toggle('visible', button.dataset.reset.split(' ').some(isChanged));
+        }
+        for (const [name, keys] of Object.entries(TAB_KEYS)) $(`tab-${name}`).classList.toggle('changed', keys.some(isChanged));
+
+        renderEqualizer();
+        renderPresets();
+        renderStatus();
     }
 
-    /* ---------------- Reset ---------------- */
-
-    function doResetSettings() {
-        currentSettings = {
-            videoSettings: { ...DEFAULT_VIDEO_SETTINGS },
-            audioSettings: { ...DEFAULT_AUDIO_SETTINGS },
-            enabled: true
-        };
-        activePresetName = 'default';
-
-        updateUIWithSettings();
-        highlightActiveChip();
-        updatePresetDescription('default');
-        sendSettingsToContent();
-
-        chrome.storage.sync.set({
-            videoSettings: currentSettings.videoSettings,
-            audioSettings: currentSettings.audioSettings,
-            lastPreset: 'default'
-        });
+    // Everything that is not covered by data-i18n attributes
+    function relocalize() {
+        i18n.localizePage();
+        $('language').value = i18n.getLanguage();
+        numbers = new Intl.NumberFormat(i18n.getLanguage());
+        for (const [speed, chip] of speedChips) chip.textContent = format('speed', speed);
+        buildPresets();
+        render();
     }
 
-    /* ---------------- Buttons ---------------- */
+    /* ---------------- Header and footer ---------------- */
 
-    document.getElementById('confirmSavePresetBtn').addEventListener('click', confirmSavePreset);
-    document.getElementById('presetNameInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') confirmSavePreset();
-    });
-    document.getElementById('exportBtn').addEventListener('click', exportSettings);
-    document.getElementById('importBtn').addEventListener('click', () => {
-        document.getElementById('importFile').click();
-    });
-    document.getElementById('importFile').addEventListener('change', importSettings);
-
-    document.getElementById('coffeeBtn').addEventListener('click', () => {
-        chrome.tabs.create({ url: 'https://www.buymeacoffee.com/aristarh.ucolov' });
+    $('enabled').addEventListener('change', () => {
+        state.enabled = $('enabled').checked;
+        changed();
     });
 
-    document.getElementById('resetBtn').addEventListener('click', function() {
-        confirmClick(this, doResetSettings);
+    // Hold to see the original picture and hear the original sound
+    const compare = $('compare');
+    const compareWith = (original) => {
+        compare.setAttribute('aria-pressed', original);
+        sendState(original ? { ...state, enabled: false } : state);
+    };
+    compare.addEventListener('pointerdown', (event) => {
+        compare.setPointerCapture(event.pointerId);
+        compareWith(true);
     });
-    document.getElementById('advancedBtn').addEventListener('click', () => {
-        chrome.runtime.openOptionsPage();
+    for (const type of ['pointerup', 'pointercancel', 'blur']) compare.addEventListener(type, () => compareWith(false));
+    compare.addEventListener('keydown', (event) => { if (event.key === ' ' && !event.repeat) compareWith(true); });
+    compare.addEventListener('keyup', (event) => { if (event.key === ' ') compareWith(false); });
+
+    $('resetAll').addEventListener('click', () => {
+        withUndo(t('settingsResetDone'), () => Object.assign(state, {
+            videoSettings: defaultVideo(), audioSettings: defaultAudio(), lastPreset: 'default'
+        }));
     });
+
+    $('language').append(...Object.entries(i18n.LANGUAGES).map(([code, name]) => create('option', { value: code }, name)));
+    $('language').addEventListener('change', async () => {
+        if (!await guarded(() => chrome.storage.sync.set({ language: $('language').value }))) return;
+        await i18n.init();
+        toast.hide(); // it still speaks the previous language
+        relocalize();
+    });
+
+    $('openOptions').addEventListener('click', () => chrome.runtime.openOptionsPage());
 
     /* ---------------- Tooltips ---------------- */
 
-    function addTooltips() {
-        const tooltipKeys = {
-            speed: 'tooltipSpeed',
-            brightness: 'tooltipBrightness',
-            contrast: 'tooltipContrast',
-            saturation: 'tooltipSaturation',
-            sharpness: 'tooltipSharpness',
-            temperature: 'tooltipTemperature',
-            hue: 'tooltipHue',
-            grayscale: 'tooltipGrayscale',
-            invert: 'tooltipInvert',
-            sepia: 'tooltipSepia',
-            blur: 'tooltipBlur',
-            vignette: 'tooltipVignette',
-            volume: 'tooltipVolume',
-            bass: 'tooltipBass',
-            pan: 'tooltipPan',
-            stereoReverse: 'tooltipStereoReverse',
-            reverb: 'tooltipReverb',
-            delay: 'tooltipDelay'
-        };
+    const tooltip = $('tooltip');
+    let tooltipTimer = 0;
+    const hideTooltip = () => {
+        clearTimeout(tooltipTimer);
+        tooltip.hidden = true;
+    };
+    document.addEventListener('pointerover', (event) => {
+        const target = event.target.closest?.('[data-tip]');
+        hideTooltip();
+        if (!target || !state.showTooltips) return;
+        tooltipTimer = setTimeout(() => {
+            tooltip.textContent = t(target.dataset.tip);
+            tooltip.hidden = false;
+            const box = target.getBoundingClientRect();
+            const below = box.bottom + 6;
+            tooltip.style.left = `${Math.min(box.left, window.innerWidth - tooltip.offsetWidth - 12)}px`;
+            tooltip.style.top = `${below + tooltip.offsetHeight > window.innerHeight - 8 ? box.top - tooltip.offsetHeight - 6 : below}px`;
+        }, 450);
+    });
+    document.addEventListener('pointerdown', hideTooltip);
+    document.querySelector('main').addEventListener('scroll', hideTooltip, { passive: true });
 
-        Object.entries(tooltipKeys).forEach(([id, key]) => {
-            const text = i18n.getMessage(key);
-            if (!text || text === key) return;
+    /* ---------------- Start ---------------- */
 
-            const element = document.getElementById(id);
-            const label = element?.closest('.control-group')?.querySelector(`label[for="${id}"]`);
-            if (label && !label.querySelector('.tooltiptext')) {
-                label.classList.add('tooltip');
-                const tooltipSpan = document.createElement('span');
-                tooltipSpan.className = 'tooltiptext';
-                tooltipSpan.textContent = text;
-                label.appendChild(tooltipSpan);
-            }
-        });
-    }
+    // Shortcuts, the options page or another device may change settings meanwhile
+    chrome.storage.onChanged.addListener((changes, area) => {
+        if (area === 'session' && changes.capturedTabs && tab) {
+            captured = (changes.capturedTabs.newValue ?? []).includes(tab.id);
+            updateMeter();
+            renderStatus();
+        }
+        if (area !== 'sync') return;
+        if (Object.keys(changes).some((key) => key.startsWith(PRESET_PREFIX))) reloadPresets();
+        if (changes.uiTheme) theme.apply(changes.uiTheme.newValue);
+        if (saveTimer) return; // the popup holds something newer
+        const next = { ...state };
+        for (const key of STATE_KEYS) if (key in changes) next[key] = changes[key].newValue;
+        state = normalizeState(next);
+        render();
+    });
 
-    function rebuildTooltips() {
-        document.querySelectorAll('.tooltiptext').forEach((el) => el.remove());
-        document.querySelectorAll('label.tooltip').forEach((el) => el.classList.remove('tooltip'));
-        if (tooltipsEnabled) addTooltips();
-    }
-
-    /* ---------------- Init ---------------- */
-
-    i18n.localizePage();
-    updateLangButton();
-    applyValueChipTitles();
-    loadSettings();
-    renderPresetGrid();
-});
+    await Promise.all([
+        i18n.init(),
+        migrateStorage().catch(() => {}) // normally done on update; harmless when there is nothing to do
+    ]);
+    state = normalizeState(await chrome.storage.sync.get(STATE_KEYS));
+    customPresets = await listCustomPresets();
+    theme.apply(state.uiTheme);
+    showTab(currentTab);
+    relocalize();
+    document.documentElement.classList.remove('loading');
+    connect();
+})();

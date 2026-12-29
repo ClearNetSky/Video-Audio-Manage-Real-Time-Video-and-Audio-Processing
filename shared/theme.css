@@ -1,0 +1,281 @@
+/* ================================================================
+   Video & Audio Manager - design tokens and controls shared by the
+   popup and the options page.
+
+   Colour carries meaning: video is blue, audio is green, presets are
+   amber. Every section sets --accent, all controls pick it up.
+   ================================================================ */
+
+:root {
+  color-scheme: dark;
+  --bg: #16181d;
+  --surface: #1f2229;
+  --raised: #2a2e37;
+  --line: #343944;
+  --track: #3d4350;
+  --text: #eef0f4;
+  --muted: #a2a9b8;
+  --video: #64a5ff;
+  --audio: #3ecf9b;
+  --presets: #f0b24a;
+  --danger: #ff7a7a;
+  --on-accent: #0f1217;
+  --thumb: #f7f8fa;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+
+  --accent: var(--video);
+  --radius: 10px;
+  --radius-small: 7px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --raised: #e9ebf0;
+  --line: #d8dce3;
+  --track: #cdd2db;
+  --text: #171a20;
+  --muted: #59606e;
+  --video: #1b64d8;
+  --audio: #0b7a59;
+  --presets: #945700;
+  --danger: #c22f2f;
+  --on-accent: #ffffff;
+  --thumb: #ffffff;
+  --shadow: 0 8px 24px rgba(23, 26, 32, 0.16);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Not on <html>: Chrome gives extension pages its own "body { font-size: 75% }" */
+body {
+  font: 13px/1.45 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', sans-serif;
+}
+
+/* Hidden until the language and settings are in place, so nothing flashes.
+   The animation is a safety net: the page appears even if a script fails. */
+html.loading body {
+  opacity: 0;
+  animation: reveal 0s 0.8s forwards;
+}
+
+@keyframes reveal {
+  to { opacity: 1; }
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+select,
+label[for] {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------------- Buttons ---------------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.button:hover {
+  border-color: var(--accent);
+  background: var(--raised);
+}
+
+.button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.button.primary:hover {
+  filter: brightness(1.08);
+}
+
+.button.danger {
+  color: var(--danger);
+}
+
+.button.danger:hover {
+  border-color: var(--danger);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--muted);
+  transition: background 0.15s, color 0.15s;
+}
+
+.icon-button:hover,
+.icon-button[aria-pressed='true'] {
+  background: var(--raised);
+  color: var(--text);
+}
+
+/* ---------------- Switch ---------------- */
+
+.switch {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--track);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.switch::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--thumb);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s;
+}
+
+.switch:checked {
+  background: var(--accent);
+}
+
+.switch:checked::before {
+  transform: translateX(14px);
+}
+
+/* ---------------- Fields ---------------- */
+
+.field {
+  min-height: 32px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+}
+
+.field:hover {
+  border-color: var(--accent);
+}
+
+.field::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* ---------------- Toast ---------------- */
+
+.toast {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: 60px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 32px);
+  width: max-content;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+  box-shadow: var(--shadow);
+  font-weight: 600;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.18s, transform 0.18s, visibility 0.18s;
+}
+
+.toast.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.toast.error {
+  border-color: var(--danger);
+}
+
+.toast button {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.toast button:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+  }
+}

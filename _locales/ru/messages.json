@@ -3,34 +3,154 @@
     "message": "Видео и Аудио Менеджер"
   },
   "extensionDescription": {
-    "message": "Продвинутая обработка видео и аудио в реальном времени для любого сайта с эквалайзером, эффектами и пресетами"
+    "message": "Усиление громкости, эквалайзер, видеофильтры, скорость и пресеты для видео и аудио на любом сайте"
   },
   "cmdToggle": {
-    "message": "Включить/выключить эффекты"
+    "message": "Включить или выключить эффекты"
   },
   "cmdReset": {
-    "message": "Сбросить все настройки"
+    "message": "Сбросить изображение и звук"
+  },
+  "cmdVolumeUp": {
+    "message": "Громче"
+  },
+  "cmdVolumeDown": {
+    "message": "Тише"
+  },
+  "cmdSpeedUp": {
+    "message": "Ускорить воспроизведение"
+  },
+  "cmdSpeedDown": {
+    "message": "Замедлить воспроизведение"
+  },
+  "cmdNextPreset": {
+    "message": "Следующий пресет"
+  },
+  "cmdPip": {
+    "message": "Картинка в картинке"
   },
   "enabled": {
-    "message": "Включено"
+    "message": "Эффекты включены"
   },
   "disabled": {
-    "message": "Выключено"
+    "message": "Эффекты выключены"
   },
   "videoTab": {
     "message": "Видео"
   },
   "audioTab": {
-    "message": "Аудио"
-  },
-  "presetsTab": {
-    "message": "Пресеты"
+    "message": "Звук"
   },
   "equalizerTab": {
     "message": "Эквалайзер"
   },
+  "presetsTab": {
+    "message": "Пресеты"
+  },
   "donateTab": {
     "message": "Поддержать"
+  },
+  "compareHint": {
+    "message": "Удерживайте, чтобы увидеть и услышать оригинал"
+  },
+  "screenshotHint": {
+    "message": "Сохранить текущий кадр"
+  },
+  "switchLanguage": {
+    "message": "Язык"
+  },
+  "advancedSettings": {
+    "message": "Настройки"
+  },
+  "resetBtn": {
+    "message": "Сбросить"
+  },
+  "resetAll": {
+    "message": "Сбросить всё"
+  },
+  "resetOne": {
+    "message": "Вернуть по умолчанию"
+  },
+  "groupResetDone": {
+    "message": "Раздел сброшен"
+  },
+  "settingsResetDone": {
+    "message": "Всё сброшено по умолчанию"
+  },
+  "undo": {
+    "message": "Отменить"
+  },
+  "turnOn": {
+    "message": "Включить"
+  },
+  "statusReload": {
+    "message": "Обновите страницу, чтобы начать"
+  },
+  "reload": {
+    "message": "Обновить"
+  },
+  "statusRestricted": {
+    "message": "Браузер не пускает расширения на эту страницу"
+  },
+  "statusCaptured": {
+    "message": "Обрабатывается звук всей вкладки"
+  },
+  "stop": {
+    "message": "Остановить"
+  },
+  "statusBlocked": {
+    "message": "Сайт не отдаёт звук"
+  },
+  "captureTab": {
+    "message": "Обработать вкладку"
+  },
+  "statusGesture": {
+    "message": "Кликните по странице, чтобы запустить эффекты"
+  },
+  "statusEmpty": {
+    "message": "Видео и аудио пока не найдены"
+  },
+  "statusFound": {
+    "message": "Найдено: видео $1, аудио $2"
+  },
+  "captureStarted": {
+    "message": "Эффекты действуют на всю вкладку. Если полный экран не раскрывается, нажмите F11."
+  },
+  "captureFailed": {
+    "message": "Не удалось обработать эту вкладку"
+  },
+  "pipFailed": {
+    "message": "Это видео не поддерживает «картинку в картинке»"
+  },
+  "screenshotBlocked": {
+    "message": "Сайт не разрешает сохранять кадры"
+  },
+  "screenshotSaved": {
+    "message": "Кадр сохранён в загрузки"
+  },
+  "storageFull": {
+    "message": "Хранилище синхронизации заполнено. Удалите ненужный пресет."
+  },
+  "saveFailed": {
+    "message": "Не удалось сохранить. Попробуйте через минуту."
+  },
+  "groupPlayback": {
+    "message": "Воспроизведение"
+  },
+  "groupPicture": {
+    "message": "Изображение"
+  },
+  "groupEffects": {
+    "message": "Эффекты"
+  },
+  "groupFrame": {
+    "message": "Кадр"
+  },
+  "speed": {
+    "message": "Скорость"
+  },
+  "preservePitch": {
+    "message": "Сохранять высоту тона"
   },
   "brightness": {
     "message": "Яркость"
@@ -41,86 +161,173 @@
   "saturation": {
     "message": "Насыщенность"
   },
+  "gamma": {
+    "message": "Гамма"
+  },
   "sharpness": {
     "message": "Резкость"
-  },
-  "hue": {
-    "message": "Оттенок"
-  },
-  "grayscale": {
-    "message": "Ч/Б"
-  },
-  "invertColors": {
-    "message": "Инверсия цвета"
-  },
-  "sepia": {
-    "message": "Сепия"
-  },
-  "blur": {
-    "message": "Размытие"
-  },
-  "opacity": {
-    "message": "Прозрачность"
-  },
-  "vignette": {
-    "message": "Виньетка"
   },
   "temperature": {
     "message": "Температура"
   },
-  "volumeBoost": {
-    "message": "Усиление громкости"
+  "hue": {
+    "message": "Оттенок"
+  },
+  "vignette": {
+    "message": "Виньетка"
+  },
+  "blur": {
+    "message": "Размытие"
+  },
+  "grayscale": {
+    "message": "Чёрно-белое"
+  },
+  "sepia": {
+    "message": "Сепия"
+  },
+  "invertColors": {
+    "message": "Инверсия цвета"
+  },
+  "opacity": {
+    "message": "Непрозрачность"
+  },
+  "zoom": {
+    "message": "Масштаб"
+  },
+  "mirror": {
+    "message": "Зеркально"
+  },
+  "flip": {
+    "message": "Вверх ногами"
+  },
+  "rotate": {
+    "message": "Повернуть на 90°"
+  },
+  "groupTone": {
+    "message": "Тембр и стерео"
+  },
+  "volume": {
+    "message": "Громкость"
   },
   "bass": {
     "message": "Бас"
   },
+  "treble": {
+    "message": "Высокие"
+  },
   "stereoPan": {
-    "message": "Панорама"
+    "message": "Баланс"
+  },
+  "stereoWidth": {
+    "message": "Ширина стерео"
   },
   "reverseStereo": {
-    "message": "Реверс стерео"
+    "message": "Поменять каналы местами"
   },
-  "enableReverb": {
-    "message": "Включить реверберацию"
+  "leveler": {
+    "message": "Выравнивание"
   },
-  "reverbLevel": {
-    "message": "Уровень реверберации"
+  "reverb": {
+    "message": "Реверберация"
   },
-  "enableDelay": {
-    "message": "Включить задержку"
+  "echo": {
+    "message": "Эхо"
   },
-  "delayLevel": {
-    "message": "Уровень задержки"
+  "center": {
+    "message": "Центр"
   },
-  "applyPreset": {
-    "message": "Применить"
+  "leftShort": {
+    "message": "Л"
+  },
+  "rightShort": {
+    "message": "П"
+  },
+  "mono": {
+    "message": "Моно"
+  },
+  "limiterActive": {
+    "message": "Лимитер"
+  },
+  "limiterHint": {
+    "message": "Громкие пики сдерживаются. Чтобы звук был чище, убавьте громкость или поднятые полосы."
+  },
+  "eqHint": {
+    "message": "Перетаскивайте точки, двойной клик сбрасывает одну. Столбики показывают звук на странице."
+  },
+  "eqFlat": {
+    "message": "Ровно"
+  },
+  "eqBass": {
+    "message": "Бас"
+  },
+  "eqTreble": {
+    "message": "Высокие"
+  },
+  "eqVocal": {
+    "message": "Голос"
+  },
+  "eqRock": {
+    "message": "Рок"
+  },
+  "eqPop": {
+    "message": "Поп"
+  },
+  "eqElectronic": {
+    "message": "Электроника"
+  },
+  "eqClassical": {
+    "message": "Классика"
+  },
+  "myPresets": {
+    "message": "Мои пресеты"
   },
   "savePreset": {
     "message": "Сохранить"
   },
+  "addPreset": {
+    "message": "Добавить"
+  },
+  "updatePreset": {
+    "message": "Сохранить изменения"
+  },
+  "sharePreset": {
+    "message": "Скопировать код"
+  },
+  "shareHint": {
+    "message": "Код можно вставить на этой вкладке на другом компьютере или отправить другу"
+  },
   "deletePreset": {
     "message": "Удалить"
   },
-  "confirmBtn": {
-    "message": "ОК"
+  "presetNameOrCode": {
+    "message": "Название или код пресета"
   },
-  "confirmQuestion": {
-    "message": "Точно?"
+  "presetModified": {
+    "message": "В пресете «$1» есть несохранённые изменения."
   },
-  "resetBtn": {
-    "message": "Сброс"
+  "presetNone": {
+    "message": "Текущие настройки не сохранены как пресет. Дайте им название, чтобы не потерять."
   },
-  "exportSettings": {
-    "message": "Экспорт настроек"
+  "presetApplied": {
+    "message": "Пресет «$1» применён"
   },
-  "importSettings": {
-    "message": "Импорт настроек"
+  "presetSaved": {
+    "message": "Пресет «$1» сохранён"
   },
-  "resetAll": {
-    "message": "Сбросить всё"
+  "presetDeleted": {
+    "message": "Пресет «$1» удалён"
   },
-  "advancedSettings": {
-    "message": "Расширенные настройки"
+  "sharedPreset": {
+    "message": "Полученный пресет"
+  },
+  "codeCopied": {
+    "message": "Код скопирован"
+  },
+  "codeInvalid": {
+    "message": "Код повреждён или скопирован не полностью"
+  },
+  "copyFailed": {
+    "message": "Не удалось скопировать код"
   },
   "presetDefault": {
     "message": "По умолчанию"
@@ -149,164 +356,134 @@
   "presetHighContrast": {
     "message": "Высокий контраст"
   },
+  "presetLecture": {
+    "message": "Лекция"
+  },
+  "presetNightcore": {
+    "message": "Nightcore"
+  },
+  "presetSlowed": {
+    "message": "Slowed + reverb"
+  },
   "presetDescriptionDefault": {
-    "message": "Сброс всех настроек к значениям по умолчанию."
+    "message": "Изображение и звук ровно такие, какими их отдаёт сайт."
   },
   "presetDescriptionCinematic": {
-    "message": "Усиливает контраст и цвет для кинематографического эффекта с небольшим усилением баса."
+    "message": "Глубже контраст, спокойнее цвета, лёгкая виньетка и чуть больше баса."
   },
   "presetDescriptionVintage": {
-    "message": "Придаёт тёплый винтажный вид с лёгким эффектом сепии и размытием, аудио имеет эффект старого радио."
+    "message": "Сепия, мягкий фокус и звук старого радио."
   },
   "presetDescriptionNight": {
-    "message": "Снижает яркость и синий свет для комфортного ночного просмотра с мягким звуком."
+    "message": "Картинка темнее и теплее, меньше синего света. Тихая речь слышна, громкие сцены не пугают."
   },
   "presetDescriptionBassBoost": {
-    "message": "Значительно усиливает низкие частоты для мощного баса."
+    "message": "Мощные низкие частоты. Изображение не меняется."
   },
   "presetDescriptionVoiceClarity": {
-    "message": "Усиливает речевые частоты и снижает бас для более чёткой передачи диалогов."
+    "message": "Выводит речь вперёд и убирает гул. Для фильмов и подкастов."
   },
   "presetDescriptionWarm": {
-    "message": "Добавляет тёплые уютные тона с усиленными низкими частотами. Идеально для расслабленного просмотра."
+    "message": "Уютные тёплые цвета и более мягкий звук."
   },
   "presetDescriptionCool": {
-    "message": "Создаёт холодные чёткие тона с усиленными высокими частотами. Подходит для современного контента."
+    "message": "Чёткие холодные цвета и более ясные высокие частоты."
   },
   "presetDescriptionHighContrast": {
-    "message": "Значительно усиливает контраст и резкость для максимального визуального эффекта."
+    "message": "Сильный контраст, сочные цвета и чёткие контуры."
   },
-  "presetDescriptionCustom": {
-    "message": "Пользовательский пресет. Описание отсутствует."
+  "presetDescriptionLecture": {
+    "message": "Скорость 1,5×, ровная громкость и разборчивая речь."
   },
-  "supportDeveloper": {
-    "message": "Поддержать разработчика"
+  "presetDescriptionNightcore": {
+    "message": "Быстрее и выше: 1,25× без коррекции тона."
   },
-  "donateMessage": {
-    "message": "Если вам нравится Видео и Аудио Менеджер, поддержите дальнейшую разработку:"
+  "presetDescriptionSlowed": {
+    "message": "0,85× с пониженным тоном, реверберацией и глубоким басом."
   },
-  "buyMeCoffee": {
-    "message": "Купить мне кофе"
+  "tooltipSpeed": {
+    "message": "От 0,25× до 4×. Прямые эфиры не ускоряются."
   },
-  "donateViaCoffee": {
-    "message": "Пожертвовать через Buy Me a Coffee"
-  },
-  "developedBy": {
-    "message": "Разработано Аристархом Уколовым"
-  },
-  "version": {
-    "message": "Версия"
+  "tooltipPreservePitch": {
+    "message": "Если выключить, при ускорении голоса станут выше, а при замедлении ниже"
   },
   "tooltipBrightness": {
-    "message": "Регулирует общую яркость/темноту видео"
+    "message": "Делает всю картинку светлее или темнее"
   },
   "tooltipContrast": {
-    "message": "Управляет разницей между светлыми и тёмными областями"
+    "message": "Разница между светлыми и тёмными участками"
   },
   "tooltipSaturation": {
-    "message": "Изменяет интенсивность цветов"
+    "message": "Насколько сочные цвета"
+  },
+  "tooltipGamma": {
+    "message": "Проявляет тёмные сцены, не засвечивая светлые"
   },
   "tooltipSharpness": {
-    "message": "Усиливает чёткость краёв (положительные значения) или смягчает изображение (отрицательные)"
+    "message": "Вправо контуры чётче, влево картинка мягче"
   },
   "tooltipTemperature": {
-    "message": "Сдвигает цвета в тёплую (плюс) или холодную (минус) сторону"
+    "message": "Вправо теплее, влево холоднее"
   },
   "tooltipHue": {
-    "message": "Поворачивает все цвета на указанный угол"
+    "message": "Сдвигает все цвета по цветовому кругу"
   },
   "tooltipGrayscale": {
-    "message": "Преобразует изображение в чёрно-белое на указанный процент"
+    "message": "Убирает цвет"
   },
   "tooltipInvert": {
-    "message": "Инвертирует цвета видео"
+    "message": "Превращает картинку в негатив"
   },
   "tooltipSepia": {
-    "message": "Применяет винтажный эффект сепии"
+    "message": "Коричневый тон старых фотографий"
   },
   "tooltipBlur": {
-    "message": "Добавляет размытие по Гауссу к видео"
+    "message": "Размывает всю картинку"
   },
   "tooltipVignette": {
-    "message": "Затемняет края видео для кинематографического вида"
+    "message": "Затемняет края кадра"
+  },
+  "tooltipOpacity": {
+    "message": "Чем меньше, тем сильнее сквозь видео видна страница"
+  },
+  "tooltipZoom": {
+    "message": "Приближает картинку, например чтобы убрать чёрные полосы"
   },
   "tooltipVolume": {
-    "message": "Регулирует общий уровень громкости"
+    "message": "100% это громкость самого сайта, максимум 600%. Лимитер не даёт громким местам хрипеть."
   },
   "tooltipBass": {
-    "message": "Усиливает или уменьшает низкие частоты"
+    "message": "Низкие частоты, ниже 200 Гц"
+  },
+  "tooltipTreble": {
+    "message": "Высокие частоты, выше 4 кГц"
   },
   "tooltipPan": {
-    "message": "Управляет стерео балансом (лево/право)"
+    "message": "Сдвигает звук влево или вправо"
+  },
+  "tooltipWidth": {
+    "message": "0% это моно, удобно с одним наушником. 200% шире обычного."
   },
   "tooltipStereoReverse": {
-    "message": "Меняет местами левый и правый аудиоканалы"
+    "message": "Если наушники надеты наоборот"
+  },
+  "tooltipLeveler": {
+    "message": "Поднимает тихую речь и усмиряет громкие сцены"
   },
   "tooltipReverb": {
-    "message": "Добавляет эффект помещения/реверберации"
+    "message": "Звучание большого помещения"
   },
   "tooltipDelay": {
-    "message": "Добавляет эффект эхо/задержки к аудио"
+    "message": "Повторяет звук с небольшой задержкой"
   },
-  "confirmReset": {
-    "message": "Вы уверены, что хотите сбросить все настройки к значениям по умолчанию?"
-  },
-  "confirmDelete": {
-    "message": "Вы уверены, что хотите удалить пресет \"$1\"?"
-  },
-  "cannotDeleteBuiltIn": {
-    "message": "Невозможно удалить встроенные пресеты!"
-  },
-  "presetSaved": {
-    "message": "Пресет \"$1\" успешно сохранён!"
-  },
-  "presetNotFound": {
-    "message": "Пресет не найден!"
-  },
-  "settingsImported": {
-    "message": "Настройки успешно импортированы!"
-  },
-  "invalidFileFormat": {
-    "message": "Неверный формат файла настроек!"
-  },
-  "errorParsingFile": {
-    "message": "Ошибка чтения файла настроек: $1"
-  },
-  "enterPresetName": {
-    "message": "Введите название пресета:"
-  },
-  "selectPresetMessage": {
-    "message": "Нажмите на пресет, чтобы мгновенно применить его."
-  },
-  "switchLanguage": {
-    "message": "Сменить язык"
+  "appearanceSection": {
+    "message": "Внешний вид"
   },
   "languageLabel": {
     "message": "Язык"
   },
   "languageAuto": {
-    "message": "Автоматически (язык браузера)"
-  },
-  "playbackSpeed": {
-    "message": "Скорость воспроизведения"
-  },
-  "tooltipSpeed": {
-    "message": "Изменяет скорость воспроизведения от 0.25x до 3x (тон сохраняется)"
-  },
-  "dblClickReset": {
-    "message": "Двойной клик — сброс этого параметра"
-  },
-  "center": {
-    "message": "Центр"
-  },
-  "left": {
-    "message": "Левый"
-  },
-  "right": {
-    "message": "Правый"
-  },
-  "appearanceSection": {
-    "message": "Внешний вид"
+    "message": "Как в браузере"
   },
   "themeLabel": {
     "message": "Тема"
@@ -318,13 +495,22 @@
     "message": "Светлая"
   },
   "themeSystem": {
-    "message": "Системная"
+    "message": "Как в системе"
   },
   "showTooltipsLabel": {
-    "message": "Показывать подсказки для элементов управления"
+    "message": "Показывать подсказки при наведении на названия"
+  },
+  "showHudLabel": {
+    "message": "Показывать изменения на странице"
+  },
+  "showHudHint": {
+    "message": "Короткое сообщение поверх видео при нажатии горячих клавиш"
   },
   "reverbQualityLabel": {
     "message": "Качество реверберации"
+  },
+  "reverbQualityHint": {
+    "message": "Чем выше качество, тем длиннее затухание и больше нагрузка на процессор"
   },
   "qualityLow": {
     "message": "Низкое"
@@ -335,34 +521,58 @@
   "qualityHigh": {
     "message": "Высокое"
   },
-  "reverbQualityHint": {
-    "message": "Более высокое качество использует более длинный хвост реверберации и больше ресурсов процессора."
-  },
   "shortcutsSection": {
     "message": "Горячие клавиши"
   },
-  "shortcutsHint": {
-    "message": "Горячие клавиши управляются браузером. Используйте кнопку ниже, чтобы изменить их."
-  },
   "openShortcuts": {
-    "message": "Настроить клавиши"
+    "message": "Изменить клавиши"
   },
   "shortcutNotSet": {
     "message": "Не задано"
   },
   "backupSection": {
-    "message": "Резервное копирование и сброс"
+    "message": "Резервная копия и сброс"
+  },
+  "backupHint": {
+    "message": "В файле хранятся все настройки и ваши пресеты."
+  },
+  "exportSettings": {
+    "message": "Экспорт настроек"
+  },
+  "importSettings": {
+    "message": "Импорт настроек"
+  },
+  "settingsImported": {
+    "message": "Настройки импортированы"
+  },
+  "invalidFileFormat": {
+    "message": "Это не файл настроек"
   },
   "resetToDefaultsBtn": {
     "message": "Сбросить все настройки"
   },
-  "autosaveNote": {
-    "message": "Изменения сохраняются автоматически."
+  "resetKeepsPresets": {
+    "message": "Ваши пресеты и язык при сбросе сохраняются."
   },
   "settingsSaved": {
-    "message": "Настройки сохранены"
+    "message": "Сохранено"
   },
-  "settingsResetDone": {
-    "message": "Все настройки сброшены к значениям по умолчанию"
+  "aboutSection": {
+    "message": "О расширении"
+  },
+  "aboutText": {
+    "message": "Разработчик: Аристарх Уколов. Если расширение вам полезно, отзыв или чашка кофе очень помогут."
+  },
+  "rateExtension": {
+    "message": "Оставить отзыв"
+  },
+  "donateViaCoffee": {
+    "message": "Угостить кофе"
+  },
+  "reportProblem": {
+    "message": "Сообщить о проблеме"
+  },
+  "autosaveNote": {
+    "message": "Изменения сохраняются автоматически."
   }
 }

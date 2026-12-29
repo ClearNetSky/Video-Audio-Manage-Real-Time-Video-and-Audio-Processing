@@ -1,93 +1,95 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="loading">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Video & Audio Manager - Advanced Settings</title>
+  <title>Video & Audio Manager</title>
+  <link rel="icon" href="../icons/icon32.png">
+  <link rel="stylesheet" href="../shared/theme.css">
   <link rel="stylesheet" href="options.css">
-  <script src="../shared/i18n.js"></script>
+  <script src="../shared/ui.js"></script>
+  <script src="../shared/settings.js" defer></script>
+  <script src="../shared/i18n.js" defer></script>
   <script src="options.js" defer></script>
 </head>
-<body class="dark">
-  <div class="container">
+<body>
+  <main>
     <header>
-      <div class="brand-logo" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <path d="M4 14v-4"/><path d="M8 17V7"/><path d="M12 20V4"/><path d="M16 17V7"/><path d="M20 14v-4"/>
-        </svg>
-      </div>
+      <img src="../icons/icon128.png" alt="" width="52" height="52">
       <div>
-        <h1 data-i18n="advancedSettings">Advanced Settings</h1>
-        <p class="subtitle"><span data-i18n="extensionName">Video & Audio Manager</span> &middot; v<span id="versionValue"></span></p>
+        <h1 data-i18n="advancedSettings">Settings</h1>
+        <p><span data-i18n="extensionName">Video & Audio Manager</span> <span id="version"></span></p>
       </div>
     </header>
 
-    <div class="settings-section">
+    <section>
       <h2 data-i18n="appearanceSection">Appearance</h2>
-
-      <div class="control-group">
-        <label for="languageSelect" data-i18n="languageLabel">Language</label>
-        <select id="languageSelect">
-          <option value="auto" data-i18n="languageAuto">Auto (browser language)</option>
-          <option value="en">English</option>
-          <option value="ru">Русский</option>
-        </select>
+      <div class="option">
+        <label for="language" data-i18n="languageLabel">Language</label>
+        <select id="language" class="field"></select>
       </div>
-
-      <div class="control-group">
+      <div class="option">
         <label for="uiTheme" data-i18n="themeLabel">Theme</label>
-        <select id="uiTheme">
+        <select id="uiTheme" class="field">
           <option value="dark" data-i18n="themeDark">Dark</option>
           <option value="light" data-i18n="themeLight">Light</option>
           <option value="system" data-i18n="themeSystem">System</option>
         </select>
       </div>
-
-      <div class="control-group checkbox-group">
-        <label for="showTooltips" data-i18n="showTooltipsLabel">Show tooltips for controls</label>
-        <label class="mini-switch">
-          <input type="checkbox" id="showTooltips" checked>
-          <span class="mini-slider"></span>
-        </label>
+      <div class="option">
+        <label for="showTooltips" data-i18n="showTooltipsLabel">Explain controls when hovering over their names</label>
+        <input type="checkbox" role="switch" class="switch" id="showTooltips">
       </div>
-    </div>
+      <div class="option">
+        <label for="showHud"><span data-i18n="showHudLabel">Show changes on the page</span><small data-i18n="showHudHint">A short message over the video when you use a keyboard shortcut.</small></label>
+        <input type="checkbox" role="switch" class="switch" id="showHud">
+      </div>
+    </section>
 
-    <div class="settings-section">
+    <section class="audio">
       <h2 data-i18n="audioTab">Audio</h2>
-
-      <div class="control-group">
-        <label for="reverbQuality" data-i18n="reverbQualityLabel">Reverb Quality</label>
-        <select id="reverbQuality">
+      <div class="option">
+        <label for="reverbQuality"><span data-i18n="reverbQualityLabel">Reverb quality</span><small data-i18n="reverbQualityHint">Higher quality has a longer tail and uses more CPU.</small></label>
+        <select id="reverbQuality" class="field">
           <option value="low" data-i18n="qualityLow">Low</option>
-          <option value="medium" selected data-i18n="qualityMedium">Medium</option>
+          <option value="medium" data-i18n="qualityMedium">Medium</option>
           <option value="high" data-i18n="qualityHigh">High</option>
         </select>
-        <p class="hint" data-i18n="reverbQualityHint">Higher quality uses a longer reverb tail and more CPU.</p>
       </div>
-    </div>
+    </section>
 
-    <div class="settings-section">
-      <h2 data-i18n="shortcutsSection">Keyboard Shortcuts</h2>
-
-      <div class="shortcut-list" id="shortcutList"></div>
-      <p class="hint" data-i18n="shortcutsHint">Shortcuts are managed by the browser. Use the button below to change them.</p>
-      <button id="openShortcuts" class="btn-ghost" data-i18n="openShortcuts">Configure Shortcuts</button>
-    </div>
-
-    <div class="settings-section">
-      <h2 data-i18n="backupSection">Backup &amp; Reset</h2>
-
-      <div class="button-row">
-        <button id="exportAllSettings" class="btn-ghost" data-i18n="exportSettings">Export Settings</button>
-        <button id="importAllSettings" class="btn-ghost" data-i18n="importSettings">Import Settings</button>
-        <input type="file" id="importAllSettingsFile" accept=".json" style="display: none;">
+    <section>
+      <h2 data-i18n="shortcutsSection">Keyboard shortcuts</h2>
+      <div id="shortcuts"></div>
+      <div class="actions">
+        <button id="openShortcuts" class="button" type="button" data-i18n="openShortcuts">Change shortcuts</button>
       </div>
+    </section>
 
-      <button id="resetToDefaults" class="btn-danger" data-i18n="resetToDefaultsBtn">Reset All Settings to Defaults</button>
-    </div>
+    <section class="presets" id="backup">
+      <h2 data-i18n="backupSection">Backup and reset</h2>
+      <p class="hint" data-i18n="backupHint">The file holds all settings and your presets.</p>
+      <div class="actions">
+        <button id="exportSettings" class="button" type="button" data-i18n="exportSettings">Export settings</button>
+        <button id="importSettings" class="button" type="button" data-i18n="importSettings">Import settings</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+        <button id="resetToDefaults" class="button danger" type="button" data-i18n="resetToDefaultsBtn">Reset all settings</button>
+      </div>
+      <p class="hint" data-i18n="resetKeepsPresets">Your own presets survive a reset.</p>
+    </section>
 
-    <p class="autosave-note" data-i18n="autosaveNote">Changes are saved automatically.</p>
-  </div>
+    <section>
+      <h2 data-i18n="aboutSection">About</h2>
+      <p data-i18n="aboutText">Developed by Aristarh Ucolov. If the extension is useful to you, a review or a coffee helps a lot.</p>
+      <div class="actions">
+        <a class="button" target="_blank" rel="noopener" href="https://chromewebstore.google.com/detail/efkidfgpglnlabaphedbiglpdaigfkpj/reviews" data-i18n="rateExtension">Leave a review</a>
+        <a class="button" target="_blank" rel="noopener" href="https://www.buymeacoffee.com/aristarh.ucolov" data-i18n="donateViaCoffee">Buy me a coffee</a>
+        <a class="button" target="_blank" rel="noopener" href="https://github.com/ClearNetSky/Video-Audio-Manage-Real-Time-Video-and-Audio-Processing/issues" data-i18n="reportProblem">Report a problem</a>
+      </div>
+    </section>
+
+    <p class="autosave" data-i18n="autosaveNote">Changes are saved automatically.</p>
+  </main>
 
   <div id="toast" class="toast" role="status"></div>
 </body>

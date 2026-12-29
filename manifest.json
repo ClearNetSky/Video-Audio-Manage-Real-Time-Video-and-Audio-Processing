@@ -1,23 +1,27 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extensionName__",
-  "version": "2.2.0",
+  "version": "3.0.0",
   "description": "__MSG_extensionDescription__",
   "default_locale": "en",
   "author": "Aristarh Ucolov",
+  "minimum_chrome_version": "116",
 
   "icons": {
-    "48": "icons/icon.png",
-    "128": "icons/icon.png"
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
   },
 
   "action": {
     "default_icon": {
-      "48": "icons/icon.png",
-      "128": "icons/icon.png"
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
     },
     "default_popup": "popup/popup.html",
-    "default_title": "Video & Audio Manager"
+    "default_title": "__MSG_extensionName__"
   },
 
   "options_ui": {
@@ -32,10 +36,20 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["content/content.js"],
-      "run_at": "document_idle",
+      "js": ["content/page-hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
       "all_frames": true,
-      "match_about_blank": true
+      "match_about_blank": true,
+      "match_origin_as_fallback": true
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["shared/settings.js", "shared/video-style.js", "shared/audio-engine.js", "content/content.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true
     }
   ],
 
@@ -45,18 +59,38 @@
       "description": "__MSG_cmdToggle__"
     },
     "reset-settings": {
-      "suggested_key": { "default": "Alt+Shift+R" },
+      "suggested_key": { "default": "Alt+Shift+0" },
       "description": "__MSG_cmdReset__"
+    },
+    "volume-up": {
+      "suggested_key": { "default": "Alt+Shift+Up" },
+      "description": "__MSG_cmdVolumeUp__"
+    },
+    "volume-down": {
+      "suggested_key": { "default": "Alt+Shift+Down" },
+      "description": "__MSG_cmdVolumeDown__"
+    },
+    "speed-up": {
+      "description": "__MSG_cmdSpeedUp__"
+    },
+    "speed-down": {
+      "description": "__MSG_cmdSpeedDown__"
+    },
+    "next-preset": {
+      "description": "__MSG_cmdNextPreset__"
+    },
+    "picture-in-picture": {
+      "description": "__MSG_cmdPip__"
     }
   },
 
   "permissions": [
     "storage",
-    "activeTab"
+    "activeTab",
+    "scripting",
+    "tabCapture",
+    "offscreen"
   ],
 
-  "web_accessible_resources": [{
-    "resources": ["content/video-audio-processor.js", "shared/i18n.js"],
-    "matches": ["<all_urls>"]
-  }]
+  "host_permissions": ["<all_urls>"]
 }

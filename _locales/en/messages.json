@@ -3,19 +3,37 @@
     "message": "Video & Audio Manager"
   },
   "extensionDescription": {
-    "message": "Advanced real-time video and audio processing for any website with equalizer, effects and presets"
+    "message": "Volume boost, equalizer, video filters, playback speed and presets for video and audio on any website"
   },
   "cmdToggle": {
-    "message": "Toggle effects on/off"
+    "message": "Turn effects on or off"
   },
   "cmdReset": {
-    "message": "Reset all settings to defaults"
+    "message": "Reset picture and sound"
+  },
+  "cmdVolumeUp": {
+    "message": "Volume up"
+  },
+  "cmdVolumeDown": {
+    "message": "Volume down"
+  },
+  "cmdSpeedUp": {
+    "message": "Faster playback"
+  },
+  "cmdSpeedDown": {
+    "message": "Slower playback"
+  },
+  "cmdNextPreset": {
+    "message": "Next preset"
+  },
+  "cmdPip": {
+    "message": "Picture-in-picture"
   },
   "enabled": {
-    "message": "Enabled"
+    "message": "Effects are on"
   },
   "disabled": {
-    "message": "Disabled"
+    "message": "Effects are off"
   },
   "videoTab": {
     "message": "Video"
@@ -23,14 +41,116 @@
   "audioTab": {
     "message": "Audio"
   },
-  "presetsTab": {
-    "message": "Presets"
-  },
   "equalizerTab": {
     "message": "Equalizer"
   },
+  "presetsTab": {
+    "message": "Presets"
+  },
   "donateTab": {
-    "message": "Donate"
+    "message": "Support"
+  },
+  "compareHint": {
+    "message": "Hold to see and hear the original"
+  },
+  "screenshotHint": {
+    "message": "Save the current frame"
+  },
+  "switchLanguage": {
+    "message": "Language"
+  },
+  "advancedSettings": {
+    "message": "Settings"
+  },
+  "resetBtn": {
+    "message": "Reset"
+  },
+  "resetAll": {
+    "message": "Reset all"
+  },
+  "resetOne": {
+    "message": "Back to default"
+  },
+  "groupResetDone": {
+    "message": "Section reset"
+  },
+  "settingsResetDone": {
+    "message": "Everything is back to default"
+  },
+  "undo": {
+    "message": "Undo"
+  },
+  "turnOn": {
+    "message": "Turn on"
+  },
+  "statusReload": {
+    "message": "Reload the page to start"
+  },
+  "reload": {
+    "message": "Reload"
+  },
+  "statusRestricted": {
+    "message": "The browser keeps extensions off this page"
+  },
+  "statusCaptured": {
+    "message": "Processing the sound of the whole tab"
+  },
+  "stop": {
+    "message": "Stop"
+  },
+  "statusBlocked": {
+    "message": "This site does not share its sound"
+  },
+  "captureTab": {
+    "message": "Process tab"
+  },
+  "statusGesture": {
+    "message": "Click the page to start the sound effects"
+  },
+  "statusEmpty": {
+    "message": "No video or audio found yet"
+  },
+  "statusFound": {
+    "message": "Found: video $1, audio $2"
+  },
+  "captureStarted": {
+    "message": "Effects cover the whole tab. If full screen stays inside the tab, press F11."
+  },
+  "captureFailed": {
+    "message": "Could not process this tab"
+  },
+  "pipFailed": {
+    "message": "This video does not allow picture-in-picture"
+  },
+  "screenshotBlocked": {
+    "message": "This site does not allow saving frames"
+  },
+  "screenshotSaved": {
+    "message": "Frame saved to downloads"
+  },
+  "storageFull": {
+    "message": "Sync storage is full. Delete a preset you no longer need."
+  },
+  "saveFailed": {
+    "message": "Could not save. Try again in a minute."
+  },
+  "groupPlayback": {
+    "message": "Playback"
+  },
+  "groupPicture": {
+    "message": "Picture"
+  },
+  "groupEffects": {
+    "message": "Effects"
+  },
+  "groupFrame": {
+    "message": "Frame"
+  },
+  "speed": {
+    "message": "Speed"
+  },
+  "preservePitch": {
+    "message": "Keep the original pitch"
   },
   "brightness": {
     "message": "Brightness"
@@ -41,86 +161,173 @@
   "saturation": {
     "message": "Saturation"
   },
+  "gamma": {
+    "message": "Gamma"
+  },
   "sharpness": {
     "message": "Sharpness"
-  },
-  "hue": {
-    "message": "Hue"
-  },
-  "grayscale": {
-    "message": "Grayscale"
-  },
-  "invertColors": {
-    "message": "Invert Colors"
-  },
-  "sepia": {
-    "message": "Sepia"
-  },
-  "blur": {
-    "message": "Blur"
-  },
-  "opacity": {
-    "message": "Opacity"
-  },
-  "vignette": {
-    "message": "Vignette"
   },
   "temperature": {
     "message": "Temperature"
   },
-  "volumeBoost": {
-    "message": "Volume Boost"
+  "hue": {
+    "message": "Hue"
+  },
+  "vignette": {
+    "message": "Vignette"
+  },
+  "blur": {
+    "message": "Blur"
+  },
+  "grayscale": {
+    "message": "Black and white"
+  },
+  "sepia": {
+    "message": "Sepia"
+  },
+  "invertColors": {
+    "message": "Invert colors"
+  },
+  "opacity": {
+    "message": "Opacity"
+  },
+  "zoom": {
+    "message": "Zoom"
+  },
+  "mirror": {
+    "message": "Mirror"
+  },
+  "flip": {
+    "message": "Flip"
+  },
+  "rotate": {
+    "message": "Rotate by 90°"
+  },
+  "groupTone": {
+    "message": "Tone and stereo"
+  },
+  "volume": {
+    "message": "Volume"
   },
   "bass": {
     "message": "Bass"
   },
+  "treble": {
+    "message": "Treble"
+  },
   "stereoPan": {
-    "message": "Stereo Pan"
+    "message": "Balance"
+  },
+  "stereoWidth": {
+    "message": "Stereo width"
   },
   "reverseStereo": {
-    "message": "Reverse Stereo"
+    "message": "Swap left and right"
   },
-  "enableReverb": {
-    "message": "Enable Reverb"
+  "leveler": {
+    "message": "Even volume"
   },
-  "reverbLevel": {
-    "message": "Reverb Level"
+  "reverb": {
+    "message": "Reverb"
   },
-  "enableDelay": {
-    "message": "Enable Delay"
+  "echo": {
+    "message": "Echo"
   },
-  "delayLevel": {
-    "message": "Delay Level"
+  "center": {
+    "message": "Center"
   },
-  "applyPreset": {
-    "message": "Apply"
+  "leftShort": {
+    "message": "L"
+  },
+  "rightShort": {
+    "message": "R"
+  },
+  "mono": {
+    "message": "Mono"
+  },
+  "limiterActive": {
+    "message": "Limiter"
+  },
+  "limiterHint": {
+    "message": "Loud peaks are being held back. Lower the volume or the raised bands for a cleaner sound."
+  },
+  "eqHint": {
+    "message": "Drag the points, double-click to reset one. The bars show the live sound."
+  },
+  "eqFlat": {
+    "message": "Flat"
+  },
+  "eqBass": {
+    "message": "Bass"
+  },
+  "eqTreble": {
+    "message": "Treble"
+  },
+  "eqVocal": {
+    "message": "Voice"
+  },
+  "eqRock": {
+    "message": "Rock"
+  },
+  "eqPop": {
+    "message": "Pop"
+  },
+  "eqElectronic": {
+    "message": "Electronic"
+  },
+  "eqClassical": {
+    "message": "Classical"
+  },
+  "myPresets": {
+    "message": "My presets"
   },
   "savePreset": {
-    "message": "Save Current"
+    "message": "Save"
+  },
+  "addPreset": {
+    "message": "Add"
+  },
+  "updatePreset": {
+    "message": "Save changes"
+  },
+  "sharePreset": {
+    "message": "Copy code"
+  },
+  "shareHint": {
+    "message": "Paste the code into this tab on another computer, or send it to a friend"
   },
   "deletePreset": {
     "message": "Delete"
   },
-  "confirmBtn": {
-    "message": "OK"
+  "presetNameOrCode": {
+    "message": "Preset name or code"
   },
-  "confirmQuestion": {
-    "message": "Sure?"
+  "presetModified": {
+    "message": "Preset \"$1\" has unsaved changes."
   },
-  "resetBtn": {
-    "message": "Reset"
+  "presetNone": {
+    "message": "The current settings are not saved as a preset. Give them a name to keep them."
   },
-  "exportSettings": {
-    "message": "Export Settings"
+  "presetApplied": {
+    "message": "Preset \"$1\" applied"
   },
-  "importSettings": {
-    "message": "Import Settings"
+  "presetSaved": {
+    "message": "Preset \"$1\" saved"
   },
-  "resetAll": {
-    "message": "Reset All"
+  "presetDeleted": {
+    "message": "Preset \"$1\" deleted"
   },
-  "advancedSettings": {
-    "message": "Advanced Settings"
+  "sharedPreset": {
+    "message": "Shared preset"
+  },
+  "codeCopied": {
+    "message": "Code copied"
+  },
+  "codeInvalid": {
+    "message": "This code is damaged or incomplete"
+  },
+  "copyFailed": {
+    "message": "Could not copy the code"
   },
   "presetDefault": {
     "message": "Default"
@@ -132,181 +339,151 @@
     "message": "Vintage"
   },
   "presetNight": {
-    "message": "Night Mode"
+    "message": "Night mode"
   },
   "presetBassBoost": {
-    "message": "Bass Boost"
+    "message": "Bass boost"
   },
   "presetVoiceClarity": {
-    "message": "Voice Clarity"
+    "message": "Clear voices"
   },
   "presetWarm": {
-    "message": "Warm Tones"
+    "message": "Warm tones"
   },
   "presetCool": {
-    "message": "Cool Tones"
+    "message": "Cool tones"
   },
   "presetHighContrast": {
-    "message": "High Contrast"
+    "message": "High contrast"
+  },
+  "presetLecture": {
+    "message": "Lecture"
+  },
+  "presetNightcore": {
+    "message": "Nightcore"
+  },
+  "presetSlowed": {
+    "message": "Slowed + reverb"
   },
   "presetDescriptionDefault": {
-    "message": "Reset all settings to default values."
+    "message": "Picture and sound exactly as the site delivers them."
   },
   "presetDescriptionCinematic": {
-    "message": "Enhances contrast and color for a movie-like experience with slightly boosted bass."
+    "message": "Deeper contrast, calmer colors, a light vignette and a little more bass."
   },
   "presetDescriptionVintage": {
-    "message": "Gives a warm, old-school look with subtle sepia tone and slight blur, audio has a vintage radio effect."
+    "message": "Sepia, soft focus and the sound of an old radio."
   },
   "presetDescriptionNight": {
-    "message": "Reduces brightness and blue light for comfortable night viewing, with softer audio."
+    "message": "A darker, warmer picture with less blue light. Quiet speech stays audible, loud scenes do not startle."
   },
   "presetDescriptionBassBoost": {
-    "message": "Significantly boosts bass frequencies for powerful low-end response."
+    "message": "Powerful low end. The picture stays as it is."
   },
   "presetDescriptionVoiceClarity": {
-    "message": "Enhances vocal frequencies and reduces bass for clearer dialogue."
+    "message": "Brings speech forward and removes rumble. Good for films and podcasts."
   },
   "presetDescriptionWarm": {
-    "message": "Adds warm, cozy tones with enhanced low frequencies. Perfect for relaxed viewing."
+    "message": "Cozy warm colors and a softer sound."
   },
   "presetDescriptionCool": {
-    "message": "Creates cool, crisp tones with enhanced high frequencies. Ideal for modern content."
+    "message": "Crisp cool colors and clearer highs."
   },
   "presetDescriptionHighContrast": {
-    "message": "Dramatically enhances contrast and sharpness for maximum visual impact."
+    "message": "Strong contrast, rich colors and sharp edges."
   },
-  "presetDescriptionCustom": {
-    "message": "Custom preset. No description available."
+  "presetDescriptionLecture": {
+    "message": "1.5× speed with even volume and clear speech."
   },
-  "supportDeveloper": {
-    "message": "Support the Developer"
+  "presetDescriptionNightcore": {
+    "message": "Faster and higher: 1.25× without pitch correction."
   },
-  "donateMessage": {
-    "message": "If you enjoy using Video & Audio Manager, consider supporting further development:"
+  "presetDescriptionSlowed": {
+    "message": "0.85× with a lower pitch, reverb and deep bass."
   },
-  "buyMeCoffee": {
-    "message": "Buy Me a Coffee"
+  "tooltipSpeed": {
+    "message": "From 0.25× to 4×. Live streams are never sped up."
   },
-  "donateViaCoffee": {
-    "message": "Donate via Buy Me a Coffee"
-  },
-  "developedBy": {
-    "message": "Developed by Aristarh Ucolov"
-  },
-  "version": {
-    "message": "Version"
+  "tooltipPreservePitch": {
+    "message": "When off, voices get higher as speed goes up and deeper as it goes down"
   },
   "tooltipBrightness": {
-    "message": "Adjusts the overall lightness/darkness of the video"
+    "message": "Makes the whole picture lighter or darker"
   },
   "tooltipContrast": {
-    "message": "Controls the difference between light and dark areas"
+    "message": "Difference between light and dark areas"
   },
   "tooltipSaturation": {
-    "message": "Changes the intensity of colors"
+    "message": "How rich the colors are"
+  },
+  "tooltipGamma": {
+    "message": "Brings out dark scenes without washing out bright ones"
   },
   "tooltipSharpness": {
-    "message": "Adjusts edge definition (positive) or softens image (negative)"
+    "message": "Right: crisper edges. Left: softer picture."
   },
   "tooltipTemperature": {
-    "message": "Shifts colors warmer (positive) or cooler (negative)"
+    "message": "Right is warmer, left is cooler"
   },
   "tooltipHue": {
-    "message": "Rotates all colors by the specified angle"
+    "message": "Shifts all colors around the color wheel"
   },
   "tooltipGrayscale": {
-    "message": "Converts the image to grayscale at the specified percentage"
+    "message": "Removes color"
   },
   "tooltipInvert": {
-    "message": "Inverts the colors of the video"
+    "message": "Turns the picture into a negative"
   },
   "tooltipSepia": {
-    "message": "Applies a vintage sepia tone effect"
+    "message": "The brown tint of old photographs"
   },
   "tooltipBlur": {
-    "message": "Adds Gaussian blur to the video"
+    "message": "Softens the whole picture"
   },
   "tooltipVignette": {
-    "message": "Darkens the edges of the video for a cinematic look"
+    "message": "Darkens the edges of the frame"
+  },
+  "tooltipOpacity": {
+    "message": "Lower values let the page show through the video"
+  },
+  "tooltipZoom": {
+    "message": "Moves closer, for example to hide black bars"
   },
   "tooltipVolume": {
-    "message": "Adjusts the overall volume level"
+    "message": "100% is the volume of the site itself, the maximum is 600%. The limiter keeps loud peaks from crackling."
   },
   "tooltipBass": {
-    "message": "Boosts or reduces low frequencies"
+    "message": "Low frequencies, below 200 Hz"
+  },
+  "tooltipTreble": {
+    "message": "High frequencies, above 4 kHz"
   },
   "tooltipPan": {
-    "message": "Controls stereo balance (left/right)"
+    "message": "Moves the sound to the left or right"
+  },
+  "tooltipWidth": {
+    "message": "0% is mono, useful with a single earbud. 200% is extra wide."
   },
   "tooltipStereoReverse": {
-    "message": "Swaps left and right audio channels"
+    "message": "For headphones worn the wrong way round"
+  },
+  "tooltipLeveler": {
+    "message": "Lifts quiet speech and tames loud scenes"
   },
   "tooltipReverb": {
-    "message": "Adds ambient room simulation effect"
+    "message": "The sound of a large room"
   },
   "tooltipDelay": {
-    "message": "Adds echo/delay effect to the audio"
+    "message": "Repeats the sound a moment later"
   },
-  "confirmReset": {
-    "message": "Are you sure you want to reset all settings to default?"
-  },
-  "confirmDelete": {
-    "message": "Are you sure you want to delete the \"$1\" preset?"
-  },
-  "cannotDeleteBuiltIn": {
-    "message": "Cannot delete built-in presets!"
-  },
-  "presetSaved": {
-    "message": "Preset \"$1\" saved successfully!"
-  },
-  "presetNotFound": {
-    "message": "Preset not found!"
-  },
-  "settingsImported": {
-    "message": "Settings imported successfully!"
-  },
-  "invalidFileFormat": {
-    "message": "Invalid settings file format!"
-  },
-  "errorParsingFile": {
-    "message": "Error parsing settings file: $1"
-  },
-  "enterPresetName": {
-    "message": "Enter a name for your preset:"
-  },
-  "selectPresetMessage": {
-    "message": "Click a preset to apply it instantly."
-  },
-  "switchLanguage": {
-    "message": "Change language"
+  "appearanceSection": {
+    "message": "Appearance"
   },
   "languageLabel": {
     "message": "Language"
   },
   "languageAuto": {
-    "message": "Auto (browser language)"
-  },
-  "playbackSpeed": {
-    "message": "Playback Speed"
-  },
-  "tooltipSpeed": {
-    "message": "Changes playback speed from 0.25x to 3x (pitch is preserved)"
-  },
-  "dblClickReset": {
-    "message": "Double-click to reset this control"
-  },
-  "center": {
-    "message": "Center"
-  },
-  "left": {
-    "message": "Left"
-  },
-  "right": {
-    "message": "Right"
-  },
-  "appearanceSection": {
-    "message": "Appearance"
+    "message": "Same as the browser"
   },
   "themeLabel": {
     "message": "Theme"
@@ -318,13 +495,22 @@
     "message": "Light"
   },
   "themeSystem": {
-    "message": "System"
+    "message": "Same as the system"
   },
   "showTooltipsLabel": {
-    "message": "Show tooltips for controls"
+    "message": "Explain controls when the mouse is over their names"
+  },
+  "showHudLabel": {
+    "message": "Show changes on the page"
+  },
+  "showHudHint": {
+    "message": "A short message over the video when you use a keyboard shortcut"
   },
   "reverbQualityLabel": {
-    "message": "Reverb Quality"
+    "message": "Reverb quality"
+  },
+  "reverbQualityHint": {
+    "message": "Higher quality has a longer tail and uses more CPU"
   },
   "qualityLow": {
     "message": "Low"
@@ -335,34 +521,58 @@
   "qualityHigh": {
     "message": "High"
   },
-  "reverbQualityHint": {
-    "message": "Higher quality uses a longer reverb tail and more CPU."
-  },
   "shortcutsSection": {
-    "message": "Keyboard Shortcuts"
-  },
-  "shortcutsHint": {
-    "message": "Shortcuts are managed by the browser. Use the button below to change them."
+    "message": "Keyboard shortcuts"
   },
   "openShortcuts": {
-    "message": "Configure Shortcuts"
+    "message": "Change shortcuts"
   },
   "shortcutNotSet": {
     "message": "Not set"
   },
   "backupSection": {
-    "message": "Backup & Reset"
+    "message": "Backup and reset"
+  },
+  "backupHint": {
+    "message": "The file holds all settings and your own presets."
+  },
+  "exportSettings": {
+    "message": "Export settings"
+  },
+  "importSettings": {
+    "message": "Import settings"
+  },
+  "settingsImported": {
+    "message": "Settings imported"
+  },
+  "invalidFileFormat": {
+    "message": "This is not a settings file"
   },
   "resetToDefaultsBtn": {
-    "message": "Reset All Settings to Defaults"
+    "message": "Reset all settings"
+  },
+  "resetKeepsPresets": {
+    "message": "Your own presets and the language survive a reset."
+  },
+  "settingsSaved": {
+    "message": "Saved"
+  },
+  "aboutSection": {
+    "message": "About"
+  },
+  "aboutText": {
+    "message": "Developed by Aristarh Ucolov. If the extension is useful to you, a review or a coffee helps a lot."
+  },
+  "rateExtension": {
+    "message": "Leave a review"
+  },
+  "donateViaCoffee": {
+    "message": "Buy me a coffee"
+  },
+  "reportProblem": {
+    "message": "Report a problem"
   },
   "autosaveNote": {
     "message": "Changes are saved automatically."
-  },
-  "settingsSaved": {
-    "message": "Settings saved"
-  },
-  "settingsResetDone": {
-    "message": "All settings have been reset to defaults"
   }
 }
